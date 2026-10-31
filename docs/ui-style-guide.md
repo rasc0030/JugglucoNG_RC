@@ -147,6 +147,7 @@ Reach for these before building a surface by hand.
 | A setting or a destination | `SettingsItem`, `SettingsSwitchItem`, `SettingsNavSwitchItem` | `components/SettingsComponents.kt` |
 | A setting that reveals more | `ExpandableSettingsCard`, `DisclosingSwitchCard` | same |
 | A feature's on/off hero | `MasterSwitchCard` | same |
+| A setting with its own inline controls (slider, button group) | Control card, composed locally; see below | `DataSmoothingSettingsScreen.kt` |
 | A destructive row | `DangerItem` | same |
 | Group label | `SectionLabel` (24 above, 8 below) | same |
 | Leading icon of a row/card | `IconTile` | `components/IconTile.kt` |
@@ -156,7 +157,7 @@ Reach for these before building a surface by hand.
 | A short wait with no progress to show | `LoadingIndicator` | material3 |
 | A progress bar | `LinearWavyProgressIndicator` | material3 |
 | An icon-only button | the button inside `IconButtonTooltip(label)`, label = its content description | `components/IconButtonTooltip.kt` |
-| A "+" that offers several kinds of thing | `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | material3; journal items 44dp, 8dp apart, labelLarge, 16dp ends; FABs keep the spec 16dp corner and 16dp inset; centred on the dashboard, where the end sat on the newest value; press and slide off the button, or hold it, and lift on an item to pick it, as in a menu (`JournalExpandableFab`) |
+| A "+" that offers several kinds of thing | `FloatingActionButtonMenu` + `ToggleFloatingActionButton` | material3; journal items 44dp, 8dp apart, labelLarge, 16dp ends; FABs keep the spec 16dp corner and 16dp inset; bottom-centre on the dashboard with centred pills, between timestamps and right-aligned glucose values; primaryContainer/onPrimaryContainer at rest, surfaceContainerHighest/onSurface when open; opaque semantic tints over a dismissible bottom-up gradient scrim, transparent through the top 35%, 55% black at 70%, and 78% black at the bottom; use Glucose in action labels and entry-sheet titles; press and slide off the button, or hold it, and lift on an item to pick it, as in a menu (`JournalExpandableFab`) |
 | Add at a point on the chart | `JournalFloatingActionMenu` | One column of the FAB menu's 44dp items, one width, centred on the tapped time's dot (where the chart draws it, followed as the screen moves) and 24dp beside it, left past the middle, inside the plot (top to time chip) whenever it fits; only a column taller than the plot rises past it, never past the window. Items spring out of the dot, middle first, (`motionScheme.fastSpatialSpec`) and fold back into it; corners on the dot's side sharpen with nearness to it; the long-pressing finger can slide onto an item, pressed under it, and lift there to pick it |
 | Actions on a multi-selection | `HorizontalFloatingToolbar`; the screen keeps its top bar | material3 |
 | Pick one value from a short list | `DropdownMenuPopup` + `DropdownMenuGroup` + `SelectableDropdownMenuItem` | material3 |
@@ -175,12 +176,39 @@ read at 18dp.
   Group related rows with `CardPosition` and a 2dp gap.
 - **Card** — status: where things stand, and the thing to do about it. Title first, actions
   at the bottom. A card holding one line of text is a row in costume; use a caption.
+- **Control card** — one setting whose control doesn't fit a row's trailing slot: a slider,
+  a `ConnectedButtonGroup`, or a switch that reveals one. Not the same as a
+  `SettingsSwitchItem` (one setting, one trailing switch) or a `MasterSwitchCard` (the whole
+  feature on or off, at the top of its screen). A control card is a local composition, not a
+  shared component:
+  - A `Card` in `shapes.extraLarge` on `surfaceContainerLow` (`surfaceContainerLowest` while
+    the feature is off), with no elevation. One surface throughout, with no divider, inner
+    card, header surface or icon tile.
+  - 16dp padding on every side. Title in `titleMediumEmphasized`, then 4dp, then the
+    supporting line in `bodyMedium` / `onSurfaceVariant`. A value chip or `StyledSwitch` can
+    trail the heading, 12dp from the text.
+  - The control sits 16dp under the heading, and a `bodySmall` caption sits 12dp under the
+    control. A revealed section under a heading switch adds 16dp top padding to the heading's
+    16dp, so its controls stay clear of the heading's press highlight. With 16dp horizontal
+    and bottom padding, it lives inside `AnimatedVisibility`, so the card closes to the
+    heading when the section is hidden.
+  - A heading switch makes the whole heading its touch target (`toggleable`,
+    `Role.Switch`) with `indication = ripple(bounded = true)`, and passes its
+    `interactionSource` to the switch (`onCheckedChange = null`), so both show the press.
+    The heading spans the card edge to edge. Its modifiers go in this order:
+    `clip(shape)`, then `toggleable`, then `padding(16.dp)`. The shape is the card's shape
+    while collapsed, and only the top corners while expanded. When the feature is off,
+    every control in the card is disabled, not only dimmed.
+  - Examples: Smoothing window (slider) and Fewer readings (switch that reveals a
+    multi-select group).
 - **Dialog** — a decision that blocks: confirmation, short text entry, 2–4 exclusive options.
 - **Bottom sheet** — a task with its own content, or one that needs the screen behind it.
 
 ### Actions
 
 - An action is a **button**, never a settings row. A row is a place or a setting.
+- Every interactive surface shows visible press feedback. Don't pass `indication = null`
+  unless another press feedback is implemented and seen working.
 - Emphasis tracks importance: `Button` for the one you want pressed, `FilledTonalButton` or
   `OutlinedButton` for the rest, `TextButton` in dialogs. A screen-level action spans the
   width at 56dp.
@@ -221,6 +249,9 @@ read at 18dp.
 - Springs from `ExpressiveMotion`: the spatial springs (position, size, corners) may
   overshoot; the effects springs (alpha, colour) never do.
 - Top-level navigation fades (200ms).
+- Navigation bar and rail keep the stock in-place indicator; the chosen icon acts out its
+  glyph once (`TabIcon`), never on launch or rotation. A switch ticks with
+  `NavigationTick`, one `PRIMITIVE_CLICK` at 0.5, only on vibrators that support it.
 - Attention motion is brief and repeats with rest: the signal-quality glyph shakes in
   half-second bursts every four seconds, not continuously.
 - An animation that runs while nothing changes is a bug: it costs battery and frames.
@@ -239,6 +270,16 @@ read at 18dp.
 - Anything holding text gets a minimum height, not a height: `heightIn(min = 56.dp)` on a
   button or a text field, never `height(56.dp)`. A fixed height cuts the text off at large
   font sizes.
+- A label beside an action uses `AdaptiveTrailingRow` when the action could crowd out
+  the text. It keeps a reading width that grows with font size (and is never narrower than
+  the longest word) and moves the action below when needed. Its slots must support
+  intrinsic measurement; keep lazy lists and `BoxWithConstraints` outside them. Sibling
+  action buttons that share a line equally use `AdaptiveButtonRow`: equal widths while
+  every label fits on one line, one full-width line each when one would wrap. Don't use a
+  `FlowRow` of weighted buttons for this; it breaks lines on the shortest word, so the
+  labels wrap inside the buttons instead.
+- Journal menus share the chart's 1.3× font cap because their positions follow the chart
+  geometry. Chart menu width stays inside the window; long labels ellipsize on one line.
 
 ---
 

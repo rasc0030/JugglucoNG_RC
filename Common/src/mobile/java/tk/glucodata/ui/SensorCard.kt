@@ -82,7 +82,6 @@ import tk.glucodata.BLE_ERROR_CARD_WINDOW_MS
 import tk.glucodata.Notify
 import tk.glucodata.R
 import tk.glucodata.SensorHandoffUiState
-import tk.glucodata.SensorTypeName
 import tk.glucodata.SensorVendor
 import tk.glucodata.SensorVisuals
 import tk.glucodata.SensorBadge
@@ -412,6 +411,7 @@ fun SensorCard(
     }
     var showForgetDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showDexcomSlotDialog by remember { mutableStateOf(false) }
     // Edit 79: showClearDialog removed — restart algorithm now in Sibionics Calibration bottom sheet
     var showClearAllDialog by remember { mutableStateOf(false) }
     var showUnifiedResetDialog by remember { mutableStateOf(false) }
@@ -831,6 +831,17 @@ fun SensorCard(
                 }
             )
         }
+    }
+
+    if (showDexcomSlotDialog) {
+        tk.glucodata.ui.setup.DexcomBluetoothSlotDialog(
+            currentSlot = sensor.dexcomBluetoothSlot,
+            onDismiss = { showDexcomSlotDialog = false },
+            onConfirm = { slot ->
+                showDexcomSlotDialog = false
+                viewModel.setDexcomBluetoothSlot(sensor.serial, slot)
+            }
+        )
     }
 
     if (showResetDialog) {
@@ -1904,8 +1915,8 @@ fun SensorCard(
                     val pausedText = stringResource(R.string.disabled_status)
 
                     val displayName = sensor.displayName.ifBlank { sensor.serial }
-                    val badge = remember(sensor.vendor, sensor.sensorType, sensor.vendorModel) {
-                        sensorBadge(sensor.vendor, sensor.sensorType, sensor.vendorModel)
+                    val badge = remember(sensor.vendor, sensor.sensorType, sensor.vendorModel, sensor.vendorBrand) {
+                        sensorBadge(sensor.vendor, sensor.sensorType, sensor.vendorModel, sensor.vendorBrand)
                     }
                     val canToggleEnabled = sensorCount > 1
 
@@ -1935,13 +1946,12 @@ fun SensorCard(
                             onPickColor = { showColorSheet = true },
                             modifier = Modifier.weight(1f),
                         )
-                        if (!sensor.isCloneSource) {
+                        val cloneWithoutControl = sensor.isCloneSource && !sensor.canTakeOverClone
+                        if (!cloneWithoutControl) {
                             Spacer(modifier = Modifier.width(8.dp))
                         }
 
-                        if (sensor.isCloneSource) {
-                            // Nothing to pause on a sensor another phone is wearing.
-                        } else if (isHandedOff) {
+                        if (isHandedOff && !sensor.isCloneSource) {
                             IconButtonTooltip(stringResource(R.string.return_sensor_to_phone)) {
                                 // A filled icon button, not a background behind a plain one: the
                                 // container itself takes the press shape.
@@ -1957,6 +1967,42 @@ fun SensorCard(
                                     Icon(
                                         imageVector = Icons.Default.PhoneAndroid,
                                         contentDescription = stringResource(R.string.return_sensor_to_phone),
+                                        modifier = Modifier.size(24.dp),
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                }
+                            }
+                        } else if (cloneWithoutControl) {
+                            // Nothing this phone could read it with: no button.
+                        } else if (sensor.isCloneSource || sensor.isCloneTakenOver) {
+                            // Nothing to pause on a sensor another phone is wearing. The slot
+                            // moves the sensor between the sender and this phone instead, as
+                            // the watch's take-over does. The watch's return comes first: a
+                            // taken-over sensor sitting on the watch has to come back here
+                            // before it can go back to the sender.
+                            val label = stringResource(
+                                if (sensor.isCloneSource) R.string.clone_take_over_sensor
+                                else R.string.clone_return_sensor_to_sender
+                            )
+                            IconButtonTooltip(label) {
+                                FilledIconButton(
+                                    onClick = {
+                                        if (sensor.isCloneSource) {
+                                            viewModel.takeOverCloneSensor(sensor.serial)
+                                        } else {
+                                            viewModel.handBackCloneSensor(sensor.serial)
+                                        }
+                                    },
+                                    modifier = Modifier.size(48.dp),
+                                    shapes = IconButtonDefaults.shapes(),
+                                    colors = IconButtonDefaults.filledIconButtonColors(
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    ),
+                                ) {
+                                    Icon(
+                                        imageVector = if (sensor.isCloneSource) Icons.Default.Bluetooth else Icons.Default.SwapHoriz,
+                                        contentDescription = label,
                                         modifier = Modifier.size(24.dp),
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
@@ -2188,6 +2234,9 @@ fun SensorCard(
                         if (!(sensor.isCloneSource && sensor.deviceAddress.equals("Unknown", ignoreCase = true))) {
                             DataRow(stringResource(R.string.sensor_address), sensor.deviceAddress)
                         }
+                        if (sensor.dexcomPairingCode.isNotEmpty()) {
+                            DataRow(stringResource(R.string.dexcom_pairing_code), sensor.dexcomPairingCode)
+                        }
                     
                         // FIX: Use Long timestamp directly to avoid String Parsing Locale bugs in formatSensorTime
                         // User reported "100% Fill / Red Color" bug in English Locale, likely due to startMs being 0 or parse fail.
@@ -2373,14 +2422,22 @@ fun SensorCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Edit 79 rev: Sensor Data Mode — ConnectedButtonGroup
-            if (sensor.isSibionics || sensor.supportsDisplayModes) {
+            // Libre 1/2 export their two lanes as Stream (Auto) and the sensor's own
+            // 15-minute History (Raw), so the same four modes switch between them.
+            val isLibreStreamHistory = sensor.hasLibreHistoryLane
+            if (sensor.isSibionics || sensor.supportsDisplayModes || isLibreStreamHistory) {
                 Text(
                     stringResource(R.string.data_mode),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                val modeLabels = listOf(
+                val modeLabels = if (isLibreStreamHistory) listOf(
+                    stringResource(R.string.streamname),
+                    stringResource(R.string.historyname),
+                    stringResource(R.string.stream_history_mode),
+                    stringResource(R.string.history_stream_mode)
+                ) else listOf(
                     stringResource(R.string.auto),
                     stringResource(R.string.raw),
                     stringResource(R.string.auto_raw),
@@ -2407,6 +2464,14 @@ fun SensorCard(
                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                     unselectedContentColor = MaterialTheme.colorScheme.onSurface
                 )
+                if (isLibreStreamHistory) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.libre_history_mode_caption),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Both managed algorithms replace the Auto lane; pure Raw hides this entry.
@@ -2861,6 +2926,40 @@ fun SensorCard(
                 }
             }
 
+            if (sensor.isMedtrum && sensor.supportsManualCalibration) {
+                FilledTonalButton(
+                    onClick = { showSensorCalibrateDialog = true },
+                    enabled = sensor.isVendorConnected,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    ),
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.ContentPadding
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bloodtype,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (sensor.isVendorConnected) {
+                            stringResource(R.string.calibrate_action)
+                        } else {
+                            stringResource(R.string.calibrate_connect_first)
+                        },
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+            }
+
             if (sensor.isAnytime && sensor.supportsManualCalibration) {
                 val warmupComplete = AnytimeCalibrationPolicy.canAcceptManualCalibration(sensor.sensorAgeHours)
                 val canCalibrate = sensor.isVendorConnected && warmupComplete
@@ -3168,6 +3267,40 @@ fun SensorCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.reset_sensor))
+                }
+            }
+
+            // The slot is this phone's own pairing; a Clone record or a sensor the watch
+            // is reading has none here to move.
+            if (sensor.dexcomBluetoothSlot != 0 && !sensor.isCloneSource &&
+                sensor.handoffUiState == tk.glucodata.SensorHandoffUiState.NONE
+            ) {
+                FilledTonalButton(
+                    onClick = { showDexcomSlotDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.ContentPadding
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bluetooth,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.dexcom_slot_button,
+                            tk.glucodata.ui.setup.dexcomSlotShortLabel(sensor.dexcomBluetoothSlot)
+                        ),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
                 }
             }
 

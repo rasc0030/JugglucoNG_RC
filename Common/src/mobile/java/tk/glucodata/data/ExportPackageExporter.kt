@@ -557,6 +557,7 @@ object ExportPackageExporter {
         val freezeDisplayedValues =
             runCatching { CalibrationManager.shouldFreezeDisplayedValues() }.getOrDefault(false)
         val nowMs = System.currentTimeMillis()
+        val graceMs = ReadingDisplay.sealGraceMs()
         val displayDao = database.readingDisplayDao()
         val sealedIn: suspend (Long, Long) -> Map<Long, ReadingDisplay> = { fromMs, toMs ->
             if (!freezeDisplayedValues) {
@@ -564,7 +565,7 @@ object ExportPackageExporter {
             } else {
                 runCatching {
                     displayDao.getBetween(fromMs, toMs)
-                        .filter { it.isUsable && it.isSealedAt(nowMs) }
+                        .filter { it.isUsable && it.isSealedAt(nowMs, graceMs) }
                         .associateBy { sealedDisplayKey(it.timestamp) }
                 }.getOrDefault(emptyMap())
             }
@@ -580,7 +581,7 @@ object ExportPackageExporter {
                 val page = runCatching { displayDao.getPageAfter(afterMs, EXPORT_PAGE_SIZE) }
                     .getOrDefault(emptyList())
                 if (page.isEmpty()) break
-                page.filter { it.isUsable && it.isSealedAt(nowMs) }.forEach { display ->
+                page.filter { it.isUsable && it.isSealedAt(nowMs, graceMs) }.forEach { display ->
                     sealedMinutes++
                     sealedViewModes += display.viewMode
                     sealedSerials += display.sensorSerial
@@ -1140,6 +1141,8 @@ object ExportPackageExporter {
             .put("sensorId", sensorId)
             .put("sensorValue", sensorValue.toDouble())
             .put("sensorValueRaw", sensorValueRaw.toDouble())
+            .put("sensorValueStock", sensorValueStock.toDouble())
+            .put("valueUnit", valueUnit)
             .put("userValue", userValue.toDouble())
             .put("isEnabled", isEnabled)
             .put("isRawMode", isRawMode)
@@ -1322,6 +1325,8 @@ object ExportPackageExporter {
                         sensorValue = item.optDouble("sensorValue", 0.0).toFloat(),
                         sensorValueRaw = item.optDouble("sensorValueRaw", 0.0).toFloat(),
                         userValue = item.optDouble("userValue", 0.0).toFloat(),
+                        sensorValueStock = item.optDouble("sensorValueStock", 0.0).toFloat(),
+                        valueUnit = item.optInt("valueUnit", if (tk.glucodata.Applic.unit == 1) 1 else 0),
                         isEnabled = item.optBoolean("isEnabled", true),
                         isRawMode = item.optBoolean("isRawMode", false),
                         journalEntryId = item.optNullableLong("journalEntryId")

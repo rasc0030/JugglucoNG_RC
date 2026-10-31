@@ -32,6 +32,9 @@ import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.key
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.WideNavigationRailItem
@@ -82,6 +85,7 @@ import tk.glucodata.ui.journal.JournalEntrySheet
 import tk.glucodata.ui.journal.JournalFoodLibraryScreen
 import tk.glucodata.ui.journal.JournalInsulinLibraryScreen
 import tk.glucodata.ui.journal.JournalCalculationsSettingsScreen
+import tk.glucodata.ui.journal.JournalEntryTypesSettingsScreen
 import tk.glucodata.ui.journal.JournalScreen
 import tk.glucodata.ui.journal.JournalSettingsScreen
 import tk.glucodata.ui.viewmodel.DashboardViewModel
@@ -155,18 +159,16 @@ private fun HistoryRoute(
     val targetLow by dashboardViewModel.targetLow.collectAsStateWithLifecycle()
     val targetHigh by dashboardViewModel.targetHigh.collectAsStateWithLifecycle()
     val chartSmoothingMinutes by dashboardViewModel.chartSmoothingMinutes.collectAsStateWithLifecycle()
-    val dataSmoothingCollapseChunks by dashboardViewModel.dataSmoothingCollapseChunks.collectAsStateWithLifecycle()
-    val dataSmoothingExchangeOnly by dashboardViewModel.dataSmoothingExchangeOnly.collectAsStateWithLifecycle()
-    val dataSmoothingGraphOnly by dashboardViewModel.dataSmoothingGraphOnly.collectAsStateWithLifecycle()
+    val dataSmoothingTargets by dashboardViewModel.dataSmoothingTargets.collectAsStateWithLifecycle()
     val visualSmoothingMinutes = tk.glucodata.DataSmoothing.graphSmoothingMinutes(
         smoothingMinutes = chartSmoothingMinutes,
-        exchangeOutputsOnly = dataSmoothingExchangeOnly
+        targets = dataSmoothingTargets
     )
     val evaluationSmoothingMinutes = tk.glucodata.DataSmoothing.localSmoothingMinutes(
         smoothingMinutes = chartSmoothingMinutes,
-        graphOnly = dataSmoothingGraphOnly,
-        exchangeOutputsOnly = dataSmoothingExchangeOnly
+        targets = dataSmoothingTargets
     )
+    val visualCollapseMinutes = tk.glucodata.DataSmoothing.graphCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
     val previewWindowMode by dashboardViewModel.previewWindowMode.collectAsStateWithLifecycle()
     val journalEnabled by dashboardViewModel.journalEnabled.collectAsStateWithLifecycle()
     val journalDoseCalculatorEnabled by dashboardViewModel.journalDoseCalculatorEnabled.collectAsStateWithLifecycle()
@@ -203,7 +205,7 @@ private fun HistoryRoute(
         targetHigh = targetHigh,
         graphSmoothingMinutes = visualSmoothingMinutes,
         evaluationSmoothingMinutes = evaluationSmoothingMinutes,
-        collapseSmoothedData = dataSmoothingCollapseChunks,
+        graphCollapseMinutes = visualCollapseMinutes,
         previewWindowMode = previewWindowMode,
         calibrations = calibrations,
         title = title,
@@ -324,18 +326,16 @@ private fun JournalRoute(
     val targetLow by dashboardViewModel.targetLow.collectAsStateWithLifecycle()
     val targetHigh by dashboardViewModel.targetHigh.collectAsStateWithLifecycle()
     val chartSmoothingMinutes by dashboardViewModel.chartSmoothingMinutes.collectAsStateWithLifecycle()
-    val dataSmoothingCollapseChunks by dashboardViewModel.dataSmoothingCollapseChunks.collectAsStateWithLifecycle()
-    val dataSmoothingExchangeOnly by dashboardViewModel.dataSmoothingExchangeOnly.collectAsStateWithLifecycle()
-    val dataSmoothingGraphOnly by dashboardViewModel.dataSmoothingGraphOnly.collectAsStateWithLifecycle()
+    val dataSmoothingTargets by dashboardViewModel.dataSmoothingTargets.collectAsStateWithLifecycle()
     val visualSmoothingMinutes = tk.glucodata.DataSmoothing.graphSmoothingMinutes(
         smoothingMinutes = chartSmoothingMinutes,
-        exchangeOutputsOnly = dataSmoothingExchangeOnly
+        targets = dataSmoothingTargets
     )
     val evaluationSmoothingMinutes = tk.glucodata.DataSmoothing.localSmoothingMinutes(
         smoothingMinutes = chartSmoothingMinutes,
-        graphOnly = dataSmoothingGraphOnly,
-        exchangeOutputsOnly = dataSmoothingExchangeOnly
+        targets = dataSmoothingTargets
     )
+    val visualCollapseMinutes = tk.glucodata.DataSmoothing.graphCollapseMinutes(chartSmoothingMinutes, dataSmoothingTargets)
     val previewWindowMode by dashboardViewModel.previewWindowMode.collectAsStateWithLifecycle()
     val journalEnabled by dashboardViewModel.journalEnabled.collectAsStateWithLifecycle()
     val journalDoseCalculatorEnabled by dashboardViewModel.journalDoseCalculatorEnabled.collectAsStateWithLifecycle()
@@ -388,7 +388,7 @@ private fun JournalRoute(
         targetLow = targetLow,
         targetHigh = targetHigh,
         graphSmoothingMinutes = visualSmoothingMinutes,
-        collapseSmoothedData = dataSmoothingCollapseChunks,
+        graphCollapseMinutes = visualCollapseMinutes,
         previewWindowMode = previewWindowMode,
         calibrations = calibrations,
         journalEntries = journalEntries,
@@ -807,15 +807,32 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
     }
 
     // Define items for use in both Bar and Rail
-    data class NavItem(val route: String, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector)
+    data class NavItem(
+        val route: String,
+        val label: String,
+        val selectedIcon: ImageVector,
+        val unselectedIcon: ImageVector,
+        val glyph: TabGlyph
+    )
     val navItems = buildList {
-        add(NavItem("stats", stringResource(R.string.statistics_title), Icons.Filled.BarChart, Icons.Outlined.BarChart))
+        add(NavItem("stats", stringResource(R.string.statistics_title), Icons.Filled.BarChart, Icons.Outlined.BarChart, TabGlyph.STATISTICS))
         if (showJournalNav) {
-            add(NavItem("journal", stringResource(R.string.journal_title), Icons.Filled.EditNote, Icons.Outlined.EditNote))
+            add(NavItem("journal", stringResource(R.string.journal_title), Icons.Filled.EditNote, Icons.Outlined.EditNote, TabGlyph.JOURNAL))
         }
-        add(NavItem("dashboard", stringResource(R.string.dashboard), Icons.Filled.LegendToggle, Icons.Outlined.LegendToggle))
-        add(NavItem("sensors", stringResource(R.string.sensor), Icons.Filled.Sensors, Icons.Outlined.Sensors))
-        add(NavItem("settings", stringResource(R.string.settings), Icons.Filled.Settings, Icons.Outlined.Settings))
+        add(NavItem("dashboard", stringResource(R.string.dashboard), Icons.Filled.LegendToggle, Icons.Outlined.LegendToggle, TabGlyph.DASHBOARD))
+        add(NavItem("sensors", stringResource(R.string.sensor), Icons.Filled.Sensors, Icons.Outlined.Sensors, TabGlyph.SENSORS))
+        add(NavItem("settings", stringResource(R.string.settings), Icons.Filled.Settings, Icons.Outlined.Settings, TabGlyph.SETTINGS))
+    }
+    val selectedNavRoute = navItems.firstOrNull {
+        it.route == currentRoute || it.route == getParentRoute(currentRoute)
+    }?.route
+    // Before the graph has its first route nothing is selected yet; the icons must not
+    // read that first selection as a tab switch.
+    val selectionKnown = currentRoute != null
+    val navigationTick = rememberNavigationTick()
+    val onNavItemClick = { route: String ->
+        if (route != selectedNavRoute) navigationTick.play()
+        onNavigate(route)
     }
 
     // One NavHost in one place for both orientations. Rotation is handled by this activity
@@ -829,25 +846,31 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
                 Box {
                     ShortNavigationBar(arrangement = ShortNavigationBarArrangement.EqualWeight) {
                         navItems.forEach { item ->
-                            val isSelected = currentRoute == item.route || getParentRoute(currentRoute) == item.route
-                            ShortNavigationBarItem(
-                                iconPosition = NavigationItemIconPosition.Top,
-                                icon = {
-                                    TabIcon(
-                                        isSelected = isSelected,
-                                        selectedIcon = item.selectedIcon,
-                                        unselectedIcon = item.unselectedIcon,
-                                        description = item.label,
-                                        isDashboard = item.route == "dashboard",
-                                        isStatistics = item.route == "stats"
-                                    )
-                                },
-                                label = {
-                                    FontScaleCap { AdaptiveNavigationLabel(item.label) }
-                                },
-                                selected = isSelected,
-                                onClick = { onNavigate(item.route) }
-                            )
+                            key(item.route) {
+                                val isSelected = item.route == selectedNavRoute
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val pressed by interactionSource.collectIsPressedAsState()
+                                ShortNavigationBarItem(
+                                    iconPosition = NavigationItemIconPosition.Top,
+                                    icon = {
+                                        TabIcon(
+                                            isSelected = isSelected,
+                                            selectedIcon = item.selectedIcon,
+                                            unselectedIcon = item.unselectedIcon,
+                                            description = item.label,
+                                            glyph = item.glyph,
+                                            pressed = pressed,
+                                            selectionKnown = selectionKnown
+                                        )
+                                    },
+                                    label = {
+                                        FontScaleCap { AdaptiveNavigationLabel(item.label) }
+                                    },
+                                    selected = isSelected,
+                                    onClick = { onNavItemClick(item.route) },
+                                    interactionSource = interactionSource
+                                )
+                            }
                         }
                     }
                     NavigationTapCatcherLayer(navigationTapCatcher)
@@ -862,23 +885,29 @@ fun MainApp(themeMode: ThemeMode, onThemeChanged: (ThemeMode) -> Unit) {
                 Box {
                     WideNavigationRail(arrangement = Arrangement.Center) {
                         navItems.forEach { item ->
-                            val isSelected = currentRoute == item.route || getParentRoute(currentRoute) == item.route
-                            WideNavigationRailItem(
-                                railExpanded = false,
-                                icon = {
-                                    TabIcon(
-                                        isSelected = isSelected,
-                                        selectedIcon = item.selectedIcon,
-                                        unselectedIcon = item.unselectedIcon,
-                                        description = item.label,
-                                        isDashboard = item.route == "dashboard",
-                                        isStatistics = item.route == "stats"
-                                    )
-                                },
-                                label = { FontScaleCap { Text(item.label) } },
-                                selected = isSelected,
-                                onClick = { onNavigate(item.route) }
-                            )
+                            key(item.route) {
+                                val isSelected = item.route == selectedNavRoute
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val pressed by interactionSource.collectIsPressedAsState()
+                                WideNavigationRailItem(
+                                    railExpanded = false,
+                                    icon = {
+                                        TabIcon(
+                                            isSelected = isSelected,
+                                            selectedIcon = item.selectedIcon,
+                                            unselectedIcon = item.unselectedIcon,
+                                            description = item.label,
+                                            glyph = item.glyph,
+                                            pressed = pressed,
+                                            selectionKnown = selectionKnown
+                                        )
+                                    },
+                                    label = { FontScaleCap { Text(item.label) } },
+                                    selected = isSelected,
+                                    onClick = { onNavItemClick(item.route) },
+                                    interactionSource = interactionSource
+                                )
+                            }
                         }
                     }
                     NavigationTapCatcherLayer(navigationTapCatcher)
@@ -969,10 +998,13 @@ private fun NavGraphBuilder.appDestinations(
     composable("settings/ottai") { tk.glucodata.ui.setup.OttaiSettingsScreen(navController) }
     composable("settings/mirror") { MirrorSettingsScreen(navController) }
     composable("settings/outbound-api") { OutboundApiSettingsScreen(navController) }
+    composable("settings/dexcom-share") { DexcomShareSettingsScreen(navController) }
     composable("settings/api-source") { ApiSourceSettingsScreen(navController) }
     composable("settings/glucose-meters") { GlucoseMeterSettingsScreen(navController) }
     composable("settings/insulin-pens") { InsulinPenSettingsScreen(navController) }
     composable("settings/watch") { WatchSettingsScreen(navController) }
+    composable("settings/phone-apps") { PhoneAppsSettingsScreen(navController, dashboardViewModel) }
+    composable("settings/sensor-connection") { SensorConnectionSettingsScreen(navController) }
     // Keep legacy route for backward compatibility.
     composable("settings/weartransport") { WatchSettingsScreen(navController) }
     composable("settings/watch/wearos-config") { WearOsConfigScreen(navController) }
@@ -993,6 +1025,12 @@ private fun NavGraphBuilder.appDestinations(
     composable("settings/predictive-simulation/model-profile") {
         PredictionModelProfileScreen(navController, dashboardViewModel)
     }
+    composable("settings/predictive-simulation/analysis") {
+        PredictionAnalysisScreen(navController, dashboardViewModel)
+    }
+    composable("settings/predictive-simulation/analysis/forecasts") {
+        PredictionInspectorScreen(navController, dashboardViewModel)
+    }
     composable("settings/floating-display") {
         FloatingGlucoseSettingsScreen(navController, dashboardViewModel)
     }
@@ -1006,6 +1044,7 @@ private fun NavGraphBuilder.appDestinations(
     composable("settings/alerts/talker") { tk.glucodata.ui.alerts.TalkerSettingsScreen(navController) }
     composable("settings/journal") { JournalSettingsScreen(navController, dashboardViewModel) }
     composable("settings/journal/calculations") { JournalCalculationsSettingsScreen(navController, dashboardViewModel) }
+    composable("settings/journal/entry-types") { JournalEntryTypesSettingsScreen(navController, dashboardViewModel) }
     composable("settings/journal/history") {
         JournalSettingsHistoryRoute(
             dashboardViewModel = dashboardViewModel,
