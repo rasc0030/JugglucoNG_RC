@@ -36,6 +36,8 @@
 #include "ICE_data.hpp"
 #include "ICEConfig.hpp"
 #include "RendezvousFailover.hpp"
+#include "TurnRelayPool.hpp"
+#include "TurnStreamRelay.hpp"
 #include "LocalICESignal.hpp"
 #include "RecoveryWakeLease.hpp"
 #define LOGGERICE(...) LOGGER("ICE: " __VA_ARGS__)
@@ -96,7 +98,7 @@ std::shared_ptr<LocalICESignalSession> localSignal;
 std::mutex candidateReaderMutex;
 std::jthread candidateReader;
 std::atomic_bool candidateReaderFinished{true};
-ICE_data   icedata[2]{{allindex,side},{allindex,!side}};
+ICE_data   icedata[2]{{this,allindex,side},{this,allindex,!side}};
 std::atomic<juice_agent*> agent;
 std::atomic<uint64_t> agentGeneration{0};
 std::atomic<int> selectedCloneTransport{clone_transport_unknown};
@@ -116,6 +118,12 @@ std::atomic<size_t> activeRendezvousIndex{0};
 // play until a negotiation connects through the primary again.
 std::atomic_bool rendezvousEscalated{false};
 std::atomic_bool rendezvousExchangedUnconnected{false};
+TurnRelayRotation turnRelayRotation;
+std::vector<std::unique_ptr<TurnStreamRelay>> turnStreams;
+void stopTurnStreams() {
+        for(auto &stream:turnStreams) stream->cancel();
+        turnStreams.clear();
+        }
 bool useLocalDiscovery;
 RecoveryWakeLease recoveryWake;
 
@@ -126,6 +134,7 @@ void reloadNetworkConfig(const passhost_t &host);
         endConnectionHere();
         cancelLocalSignal();
         stopCandidateReader();
+        stopTurnStreams();
         }
 void endConnectionHere() {
        LOGGERICE("%d: endConnectionHere\n",side);
@@ -260,11 +269,24 @@ void stopCandidateReader() {
         cancelRendezvous();
         joinCandidateReader();
         }
+bool isICE() const override { return true; }
 virtual int setindex(int in) override{
         LOGGER("setindex(%d)\n",in);
+        const bool moved=in!=allindex;
         icedata[1].allindex=in;
         icedata[0].allindex=in;
-        return Connect::setindex(in);
+        const int res=Connect::setindex(in);
+        if(moved) {
+            // deletehost moved this host down a slot. Whatever runs against the old
+            // slot stops; the receiver wakes, sees the move and restarts at the new one.
+            endConnectionHere();
+            {
+            std::lock_guard<std::mutex> lck(receiveThreadMutex);
+            wakeReceiver=true;
+            }
+            receiveThreadCon.notify_one();
+            }
+        return res;
         }
 int cloneTransportCode() const override {
         const juice_state_t currentState = state.load();
@@ -307,6 +329,7 @@ void releaseReceiverThread() {
         cancelGenerationWatch();
         cancelLocalSignal();
         stopCandidateReader();
+        turnRelayRotation.failedAttempt(currentAgentGeneration());
         auto wasagent=agent.exchange(nullptr);
         advanceAgentGeneration();
         if(wasagent) {
@@ -319,6 +342,7 @@ void releaseReceiverThread() {
             juice_set_log_level(juice_log_level);
             #endif
             }
+        stopTurnStreams();
         icedata[1].reCreated(); 
         icedata[0].reCreated(); 
         resetStart();
@@ -342,6 +366,7 @@ void releaseReceiverThread() {
 
         juice_agent *theagent=createAgent(allindex);
         if(!theagent) {
+                stopTurnStreams();
                 phase=FailedInitAgent;
                 endConnect=true;
                 recoveryWake.cancel();
@@ -356,6 +381,7 @@ void releaseReceiverThread() {
                 cancelGenerationWatch();
                 LOGGER("end ICEConnect::newConnection failed allindex=%d, juice_destroy(%p)\n",allindex,theagent);
                 stopCandidateReader();
+                turnRelayRotation.failedAttempt(currentAgentGeneration());
                 auto current=agent.exchange(nullptr);
                 advanceAgentGeneration();
                 if(current) {
@@ -367,6 +393,7 @@ void releaseReceiverThread() {
                     juice_set_log_level(juice_log_level);
                 #endif
                     }
+                stopTurnStreams();
                 endConnect=true;
                 recoveryWake.cancel();
                 return -1;
@@ -397,6 +424,7 @@ void endConnection() override{
         destruct _{[this]{initrunning.clear();}};
         LOGGERICE("%d: ICEConnect::endConnection allindex=%d agent=%p\n",side,allindex,agent.load());
         stopCandidateReader();
+        turnRelayRotation.failedAttempt(currentAgentGeneration());
         juice_agent *wasagent=agent.exchange(nullptr);
         advanceAgentGeneration();
         if(wasagent) {
@@ -409,6 +437,7 @@ void endConnection() override{
             juice_set_log_level(juice_log_level);
             #endif
             } 
+        stopTurnStreams();
 #ifndef NOLOG
         LOGGERICE("%d: end ICEConnect::endConnection allindex=%d set agent=%p\n",side,allindex, wasagent);
 #endif

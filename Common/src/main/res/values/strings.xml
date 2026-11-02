@@ -466,6 +466,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
  <string name="glucose_meters_none">No meters configured</string>
  <string name="glucose_meters_none_desc">Find a nearby meter to start importing readings.</string>
  <string name="glucose_meters_nearby">Nearby meters</string>
+ <string name="glucose_meter_recheck">Recheck a meter after</string>
+ <string name="glucose_meter_recheck_now">Right away</string>
+ <string name="glucose_meter_recheck_hint">For meters that stay on, like Satellite. A new reading can arrive this much later</string>
  <string name="glucose_meter_last_reading">Last reading: %1$s</string>
  <string name="glucose_meter_no_readings">No readings imported yet</string>
  <string name="glucose_meter_forget">Forget</string>
@@ -502,6 +505,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="clone_local_discovery_summary">Connect to known Hybrid pairs on the same local network without a rendezvous server. Pairing secrets are never announced.</string>
     <string name="clone_prefer_ipv4">Prefer IPv4</string>
     <string name="clone_prefer_ipv4_summary">Prefer IPv4 for new connections, keeping IPv6 as a fallback. Enable on both phones. Existing connections are unchanged.</string>
+    <string name="clone_allow_fallback_servers">Allow fallback servers</string>
+    <string name="clone_allow_fallback_servers_desc">Also use the app\'s servers alongside yours</string>
     <string name="clone_lan_discovery_status">LAN discovery</string>
     <string name="clone_signaling">Discovery</string>
     <string name="clone_signaling_lan">LAN</string>
@@ -1698,6 +1703,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_receive_amounts_desc">Import Nightscout entries into your journal</string>
     <string name="nightscout_upload_iob">Send insulin on board</string>
     <string name="nightscout_upload_iob_desc">Replace Nightscout’s IOB with Juggluco’s</string>
+    <string name="nightscout_upload_sensor_start">Send sensor start</string>
+    <string name="nightscout_upload_sensor_start_desc">Post a Sensor Start treatment per sensor (sensor age, type and serial)</string>
     <string name="nightscout_settings_title">Nightscout</string>
     <string name="nightscout_sync_actions_title">Sync actions</string>
     <string name="nightscout_url_label">Server address</string>
@@ -2504,15 +2511,8 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mirror_connect_qr_turn_message">This Hybrid QR also replaces this device\'s Hybrid configuration.</string>
     <string name="mirror_connect_action">Connect</string>
     <string name="mirror_connect_nearby_title">Connect to %1$s?</string>
-    <string name="mirror_connect_nearby_message">Found at %1$s:%2$d.\nThis will receive glucose data from %3$s.</string>
     <string name="mirror_connection_data_missing">Connection data missing</string>
     <string name="mirror_reconnect_all">Reconnect all</string>
-    <string name="mirror_quick_pair">Quick pair</string>
-    <string name="mirror_share_my_qr">Share local QR</string>
-    <string name="mirror_share_my_qr_desc">Same local network only</string>
-    <string name="mirror_share_relay_qr">Share hybrid QR</string>
-    <string name="mirror_share_relay_qr_desc">Tries direct first, then TURN if needed</string>
-    <string name="mirror_scan_qr_desc">Scan another device QR to connect</string>
     <string name="mirror_broadcast_network">Broadcast on Network</string>
     <string name="mirror_broadcast_network_desc">Let nearby devices discover this device</string>
     <string name="mirror_relay">Relay</string>
@@ -3189,11 +3189,21 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="clone_server_edit_hint">Server changes reconnect Clone. Use the same settings on both devices.</string>
     <string name="clone_use_default_server">Use app default</string>
     <string name="clone_custom_server">Custom server</string>
-    <string name="clone_add_first">Pair a device to get started</string>
-    <string name="clone_visible_nearby">Visible nearby</string>
-    <string name="clone_visible_nearby_desc">Allow new devices to find this phone</string>
+    <string name="clone_qr_instruction">On the other phone, open %1$s and tap %2$s.</string>
+    <string name="clone_connect_title">Connect another phone</string>
+    <string name="clone_scan_code">Scan code</string>
+    <string name="clone_get_readings">Get readings</string>
+    <string name="clone_code_any_network">Any network</string>
+    <string name="clone_code_wifi_only">This Wi-Fi only</string>
+    <string name="clone_pairing_waiting">Waiting for the other phone…</string>
+    <string name="clone_pairing_announced">Also visible on this Wi-Fi as %1$s</string>
+    <string name="clone_pairing_connected">Connected</string>
+    <string name="clone_add_manually_desc">Enter the address and options yourself</string>
+    <string name="clone_send_readings">Send readings</string>
+    <string name="clone_on_this_wifi">On this Wi-Fi</string>
+    <string name="clone_nearby_empty">Phones sending readings on this Wi-Fi appear here</string>
+    <string name="clone_sharing_readings">Sending readings</string>
     <string name="clone_network_summary">Servers and local discovery</string>
-    <string name="clone_connections_empty">No paired devices yet.</string>
     <string name="clone_background_desc">Uses more battery</string>
     <string name="journal_chart_marker_count">×%1$d</string>
     <plurals name="journal_chart_marker_count_description">
@@ -3428,4 +3438,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
         <item quantity="one">Included %d planned journal entry</item>
         <item quantity="other">Included %d planned journal entries</item>
     </plurals>
+    <string name="ican_calibration_marker">Calibration (F6)</string>
+
+    <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
+    <string name="tts_trend_stable">stable</string>
+    <string name="tts_trend_increasing">increasing</string>
+    <string name="tts_trend_decreasing">decreasing</string>
+    <string name="tts_trend_rising_quickly">rising quickly</string>
+    <string name="tts_trend_falling_quickly">falling quickly</string>
 </resources>
