@@ -241,11 +241,40 @@ interface HistoryDao {
     @Query("DELETE FROM history_deleted_readings")
     suspend fun deleteAllDeletedReadings()
 
+    /**
+     * Tombstones every stored reading, so a re-sync from the sensor's own store cannot bring
+     * back what the user just cleared. Same rows [insertDeletedReadings] writes for one
+     * deleted reading, in a single statement.
+     */
+    @Query("""
+        INSERT OR IGNORE INTO history_deleted_readings (timestamp, sensorSerial, deletedAt)
+        SELECT timestamp, sensorSerial, :deletedAt FROM history_readings
+    """)
+    suspend fun tombstoneAllReadings(deletedAt: Long)
+
+    @Query("SELECT MAX(timestamp) FROM history_deleted_readings WHERE sensorSerial IN (:serials)")
+    suspend fun getLatestDeletedTimestampForSensors(serials: List<String>): Long?
+
     @Query("""
         DELETE FROM history_readings
         WHERE sensorSerial IN (:serials) AND timestamp = :timestamp
     """)
     suspend fun deleteReadingsAtTimestamp(serials: List<String>, timestamp: Long): Int
+
+    @Query("SELECT * FROM history_readings WHERE sensorSerial IN (:serials) AND timestamp = :timestamp")
+    suspend fun getReadingsAtTimestamp(serials: List<String>, timestamp: Long): List<HistoryReading>
+
+    @Query("""
+        SELECT sensorSerial FROM history_deleted_readings
+        WHERE sensorSerial IN (:serials) AND timestamp = :timestamp
+    """)
+    suspend fun getDeletedSerialsAtTimestamp(serials: List<String>, timestamp: Long): List<String>
+
+    @Query("""
+        DELETE FROM history_deleted_readings
+        WHERE sensorSerial IN (:serials) AND timestamp = :timestamp
+    """)
+    suspend fun deleteTombstonesAtTimestamp(serials: List<String>, timestamp: Long): Int
 
     @Query("""
         DELETE FROM history_readings

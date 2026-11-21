@@ -77,6 +77,12 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
                 timestampIndexTracker ?: HistoryTimestampIndexTracker(dao).also { timestampIndexTracker = it }
             }
 
+        /** Drops the shared index, so the next [timestampIndex] call binds to a test's database. */
+        @androidx.annotation.VisibleForTesting
+        internal fun resetTimestampIndexForTests() {
+            synchronized(this) { timestampIndexTracker = null }
+        }
+
         /**
          * Every serial a sensor's rows may be stored under: the id the caller
          * holds, the ids Room queries resolve it to, and the native names the
@@ -1482,6 +1488,31 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         }
     }
 
+    /**
+     * Where a sync from the sensor's own store resumes: the newest stored reading. When the
+     * sensor has none stored, the newest tombstoned one: after "Clear history" every row is
+     * tombstoned and nothing is stored, and without that each sync would start from zero and
+     * re-read the whole sensor history just to drop it again until a new reading arrived.
+     *
+     * Tombstones count only then. They also arrive from a Clone peer, possibly newer than
+     * anything stored here, and letting one of those move the tail would skip native readings
+     * this phone is still missing.
+     */
+    suspend fun getSyncTailForSensor(serial: String): Long {
+        val serials = resolveQuerySensorSerials(serial)
+        if (serials.isEmpty()) return 0L
+        return withContext(Dispatchers.IO) {
+            try {
+                dao.getLatestReadingForSensors(serials)?.timestamp
+                    ?: dao.getLatestDeletedTimestampForSensors(serials)
+                    ?: 0L
+            } catch (e: Exception) {
+                Log.e(TAG, "Error getting sync tail for sensor $serial", e)
+                0L
+            }
+        }
+    }
+
     suspend fun getOldestTimestampForSensor(serial: String): Long {
         val serials = resolveQuerySensorSerials(serial)
         if (serials.isEmpty()) return 0L
@@ -2191,35 +2222,108 @@ class HistoryRepository internal constructor(private val database: HistoryDataba
         return targets
     }
 
-    suspend fun deleteReading(timestamp: Long, sensorSerial: String): Int {
-        if (timestamp <= 0L || sensorSerial.isBlank()) return 0
+    /**
+     * Clears every glucose reading, with the uncertainty bands and recorded display values that
+     * hang off them, and tombstones each row first. A sensor that keeps its own history (every
+     * native one) is read back into Room on the next sync, and so is a driver that re-pulls on
+     * reconnect; the tombstones are what the per-reading delete already uses to refuse that.
+     * Nothing outside the reading tables is touched: the journal, its libraries and the
+     * settings stay.
+     *
+     * Does not ask the UI to refresh; the caller does, once it has cleared whatever else it is
+     * clearing.
+     *
+     * @return how many readings were removed
+     */
+    suspend fun clearAllReadings(): Int = withContext(Dispatchers.IO) {
+        val removed = database.withTransaction {
+            val count = dao.getCount()
+            dao.tombstoneAllReadings(System.currentTimeMillis())
+            displayDao.deleteAll()
+            uncertaintyDao.deleteAll()
+            dao.deleteAllReadings()
+            count
+        }
+        Log.i(TAG, "Cleared $removed readings")
+        removed
+    }
+
+    /** What [deleteReading] removed, for [restoreDeletedReading] to put back exactly. */
+    class DeletedReading internal constructor(
+        val timestamp: Long,
+        internal val rows: List<HistoryReading>,
+        /** Tombstones this delete added; ones already there before it stay on undo. */
+        internal val addedTombstoneSerials: List<String>,
+    ) {
+        val removedCount: Int get() = rows.size
+    }
+
+    suspend fun deleteReading(timestamp: Long, sensorSerial: String): DeletedReading? {
+        if (timestamp <= 0L || sensorSerial.isBlank()) return null
         val serials = resolveQuerySensorSerials(sensorSerial).ifEmpty { listOf(sensorSerial) }
-        if (serials.isEmpty()) return 0
+        if (serials.isEmpty()) return null
 
         return withContext(Dispatchers.IO) {
             try {
-                val deletedAt = System.currentTimeMillis()
-                var removedCount = 0
-                database.withTransaction {
-                    dao.insertDeletedReadings(
-                        serials.map { serial ->
-                            DeletedHistoryReading(
-                                timestamp = timestamp,
-                                sensorSerial = serial,
-                                deletedAt = deletedAt
-                            )
-                        }
-                    )
-                    removedCount = dao.deleteReadingsAtTimestamp(serials, timestamp)
-                }
+                val deleted = deleteReadingRows(serials, timestamp)
                 UiRefreshBus.requestDataRefresh()
-                Log.d(TAG, "Deleted reading at $timestamp for serials=$serials removed=$removedCount")
-                removedCount
+                Log.d(TAG, "Deleted reading at $timestamp for serials=$serials removed=${deleted.removedCount}")
+                deleted
             } catch (e: Exception) {
                 Log.e(TAG, "Error deleting reading at $timestamp for $sensorSerial", e)
-                0
+                null
             }
         }
+    }
+
+    /** Undoes one [deleteReading]: its rows come back and its tombstones go. */
+    suspend fun restoreDeletedReading(deleted: DeletedReading) {
+        withContext(Dispatchers.IO) {
+            try {
+                restoreReadingRows(deleted)
+                UiRefreshBus.requestDataRefresh()
+                Log.d(TAG, "Restored reading at ${deleted.timestamp} rows=${deleted.removedCount}")
+            } catch (e: Exception) {
+                Log.e(TAG, "Error restoring reading at ${deleted.timestamp}", e)
+            }
+        }
+    }
+
+    /** The store half of [deleteReading]: tombstone and remove, remembering what went. */
+    internal suspend fun deleteReadingRows(serials: List<String>, timestamp: Long): DeletedReading =
+        database.withTransaction {
+            val rows = dao.getReadingsAtTimestamp(serials, timestamp)
+            val alreadyTombstoned = dao.getDeletedSerialsAtTimestamp(serials, timestamp).toSet()
+            val deletedAt = System.currentTimeMillis()
+            dao.insertDeletedReadings(
+                serials.map { serial ->
+                    DeletedHistoryReading(
+                        timestamp = timestamp,
+                        sensorSerial = serial,
+                        deletedAt = deletedAt
+                    )
+                }
+            )
+            dao.deleteReadingsAtTimestamp(serials, timestamp)
+            DeletedReading(
+                timestamp = timestamp,
+                rows = rows,
+                addedTombstoneSerials = serials.filterNot { it in alreadyTombstoned },
+            )
+        }
+
+    /** The store half of [restoreDeletedReading]. */
+    internal suspend fun restoreReadingRows(deleted: DeletedReading) {
+        database.withTransaction {
+            if (deleted.addedTombstoneSerials.isNotEmpty()) {
+                dao.deleteTombstonesAtTimestamp(deleted.addedTombstoneSerials, deleted.timestamp)
+            }
+            if (deleted.rows.isNotEmpty()) dao.insertAll(deleted.rows)
+        }
+        // The rows return under their old ids, below the index's max id, so its delta never
+        // sees them; paired with another delete, count and extents can even match its own. Only
+        // a rebuild is sure to have them.
+        timestampIndex.invalidate()
     }
 
     suspend fun deleteReadingsForSensorAfter(sensorSerial: String, timestampExclusive: Long): Int {
