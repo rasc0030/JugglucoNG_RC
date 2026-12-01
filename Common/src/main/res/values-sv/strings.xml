@@ -567,6 +567,7 @@
     <string name="dexcom_sensor_desc">G7, ONE+, Flex</string>
     <string name="dexcom_15_day_models">%1$s (G7 / Flex)</string>
     <string name="scan_dexcom">Skanna Dexcom</string>
+    <string name="photomessage">Skanna Data Matrix-koden på en Dexcom G7/ONE+/Flex- eller Sibionics GS1-sensor, eller QR-koden för spegling.</string>
     <string name="dexcom_scan_instruction">Skanna datamatrix-koden på Dexcom-sensorn</string>
     <string name="dexcom_bluetooth_slot">Bluetooth-plats</string>
     <string name="dexcom_slot_receiver_short">Pump</string>
@@ -603,6 +604,7 @@
     <string name="status_connected">Ansluten</string>
     <string name="sensor_error">Sensorfel</string>
     <string name="sensor_replace">Byt sensor</string>
+    <string name="sensor_scan_needed">Skanna sensorn</string>
     <string name="sensor_ended">Sensorn har avslutats</string>
     <string name="sensor_warming_up">Värms upp</string>
     <string name="sensor_error_code">Sensorfelkod</string>
@@ -1552,7 +1554,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mq_api_url_label">API-URL</string>
     <string name="mq_api_url_desc">Anvander HTTPS-API:n fran Glutec som standard. Andra detta bara for en egen server eller vanlig HTTP.</string>
     <string name="mq_account_title">MQ / Glutec-konto</string>
-    <string name="mq_account_desc">Delas mellan MQ-sensorer. Anvands for aterstallning av leverantorssession, valfri Glutec-synk och SMS-kontoatgarder.</string>
+    <string name="mq_account_desc">Delas mellan MQ-sensorer. Används för återställning av leverantörssession och valfri Glutec-synk.</string>
     <string name="mq_account_linked_desc">Hantera det delade MQ / Glutec-kontot, API-URL:en och den valfria synken som anvands av MQ-sensorer.</string>
     <string name="mq_account_sign_in_action">Logga in</string>
     <string name="mq_account_clear_action">Rensa konto</string>
@@ -2125,6 +2127,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="api_source_telegram_chat_ids">Tillåtna chatt-ID:n</string>
     <string name="api_source_telegram_note">Telegram sparar botuppdateringar i upp till 24 timmar. Ange ett eller flera chatt-ID:n eller användarnamn vars botmeddelanden får importeras.</string>
     <string name="status_waiting_for_data">Ansluten, väntar på data…</string>
+    <string name="status_sensor_not_found">Sensorn hittades inte i närheten</string>
+    <string name="status_auth_failed">Autentiseringen misslyckades</string>
+    <string name="status_sensor_not_responding">Sensorn svarar inte</string>
+    <string name="sensor_out_of_reach_title">Ingen signal från sensorn</string>
+    <string name="sensor_out_of_reach_title_short">Ingen signal</string>
+    <string name="sensor_out_of_reach_body">Försöker fortfarande ansluta</string>
+    <string name="sensor_out_of_reach_battery">Låg batterinivå i sensorn (%1$d %%)</string>
+    <string name="sensor_waiting_for_reading">Väntar på en mätning</string>
     <string name="status_raw_values_received">Ansluten, råvärden mottagna</string>
     <string name="status_invalid_glucose_from_sensor">Ogiltigt glukosvärde från sensorn</string>
     <string name="sensor_display_select">Välj sensor för visning</string>
@@ -2357,6 +2367,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_duration_minutes">%1$d min</string>
     <string name="stats_duration_hours">%1$d h</string>
     <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_days">%1$d d</string>
+    <string name="stats_duration_days_hours">%1$d d %2$d h</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d vecka</item>
+        <item quantity="other">%1$d veckor</item>
+    </plurals>
     <string name="stats_tab_days">Dagar</string>
     <string name="stats_tab_hours">Timmar</string>
     <string name="stats_tab_weekdays">Veckodagar</string>
@@ -2425,6 +2441,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Period</string>
     <string name="stats_arrange_width">Halv eller hel bredd</string>
+    <string name="stats_arrange_ring">Visa som ring</string>
     <string name="stats_window_3d">3D</string>
     <string name="stats_window_today">I dag</string>
     <string name="stats_window_24h">24H</string>
@@ -3238,6 +3255,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_upload_sensor_start">Skicka sensorstart</string>
     <string name="nightscout_upload_sensor_start_desc">Skicka en Sensor Start-händelse per sensor (ålder, typ och serienummer)</string>
     <string name="ican_calibration_marker">Kalibrering (F6)</string>
+    <string name="ican_calibration_status">Kalibrering</string>
+    <string name="ican_calibration_installed">Installerad</string>
+    <string name="ican_calibration_not_installed">Inte installerad</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">stabilt</string>
@@ -3387,4 +3407,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_down">Flytta ner</string>
     <string name="scan_sensor_qr">Skanna sensorns QR-kod</string>
     <string name="spanish">Spanska</string>
+    <string name="portuguese_portugal">Portugisiska (Portugal)</string>
+    <string name="portuguese_brazil">Portugisiska (Brasilien)</string>
+    <string name="floating_layout_reading">Mätvärde</string>
+    <string name="floating_layout_secondary">Sekundärt värde</string>
+    <string name="floating_layout_delta">Delta</string>
+    <string name="floating_layout_arrow">Trendpil</string>
+    <string name="floating_layout_camera">Kamerautskärning</string>
+    <string name="floating_layout_camera_desc">Objekt ovanför hamnar före kameran, resten efter</string>
+    <string name="floating_layout_hidden">Dold</string>
+    <string name="floating_layout_order_desc">Dra i ett handtag för att flytta ett objekt</string>
 </resources>

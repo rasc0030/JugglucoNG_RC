@@ -665,6 +665,7 @@
     <string name="dexcom_sensor_desc">G7, ONE+, Flex</string>
     <string name="dexcom_15_day_models">%1$s (G7 / Flex)</string>
     <string name="scan_dexcom">Сканировать Dexcom</string>
+    <string name="photomessage">Отсканируйте код Data Matrix датчика Dexcom G7/ONE+/Flex или Sibionics GS1 либо QR-код зеркала.</string>
     <string name="dexcom_scan_instruction">Сканируйте datamatrix код на сенсоре Dexcom</string>
     <string name="dexcom_bluetooth_slot">Слот Bluetooth</string>
     <string name="dexcom_slot_receiver_short">Помпа</string>
@@ -704,6 +705,7 @@
     <string name="status_connected">Подключено</string>
     <string name="sensor_error">Ошибка датчика</string>
     <string name="sensor_replace">Замените датчик</string>
+    <string name="sensor_scan_needed">Отсканируйте датчик</string>
     <string name="sensor_ended">Датчик завершил работу</string>
     <string name="sensor_warming_up">Идёт прогрев</string>
     <string name="sensor_error_code">Код ошибки датчика</string>
@@ -1597,7 +1599,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mq_api_url_label">URL API</string>
     <string name="mq_api_url_desc">По умолчанию используется HTTPS API Glutec. Меняйте это только для своего сервера или обычного HTTP.</string>
     <string name="mq_account_title">Аккаунт MQ / Glutec</string>
-    <string name="mq_account_desc">Общий для всех датчиков MQ. Используется для восстановления сессии производителя, необязательной синхронизации с Glutec и SMS-действий с аккаунтом.</string>
+    <string name="mq_account_desc">Общий для всех датчиков MQ. Используется для восстановления сессии производителя и необязательной синхронизации с Glutec.</string>
     <string name="mq_account_linked_desc">Управляйте общим аккаунтом MQ / Glutec, API URL и необязательной синхронизацией для датчиков MQ.</string>
     <string name="mq_account_sign_in_action">Войти</string>
     <string name="mq_account_clear_action">Очистить аккаунт</string>
@@ -2192,6 +2194,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="api_source_telegram_chat_ids">Разрешённые chat ID</string>
     <string name="api_source_telegram_note">Telegram хранит обновления бота до 24 часов. Укажите один или несколько chat ID/имён пользователей, сообщения которых можно импортировать.</string>
     <string name="status_waiting_for_data">Подключено, ожидание данных…</string>
+    <string name="status_sensor_not_found">Датчик не найден поблизости</string>
+    <string name="status_auth_failed">Ошибка аутентификации</string>
+    <string name="status_sensor_not_responding">Датчик не отвечает</string>
+    <string name="sensor_out_of_reach_title">Нет сигнала от сенсора</string>
+    <string name="sensor_out_of_reach_title_short">Нет сигнала</string>
+    <string name="sensor_out_of_reach_body">Пытаемся подключиться</string>
+    <string name="sensor_out_of_reach_battery">Низкий заряд сенсора (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Ожидание показаний</string>
     <string name="status_raw_values_received">Подключено, получены сырые значения</string>
     <string name="status_invalid_glucose_from_sensor">Некорректная глюкоза от сенсора</string>
     <string name="sensor_display_select">Выбрать датчик для отображения</string>
@@ -2486,6 +2496,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_duration_minutes">%1$d мин</string>
     <string name="stats_duration_hours">%1$d ч</string>
     <string name="stats_duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="stats_duration_days">%1$d д</string>
+    <string name="stats_duration_days_hours">%1$d д %2$d ч</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d неделя</item>
+        <item quantity="few">%1$d недели</item>
+        <item quantity="many">%1$d недель</item>
+        <item quantity="other">%1$d недели</item>
+    </plurals>
     <string name="stats_tab_days">Дни</string>
     <string name="stats_tab_hours">Часы</string>
     <string name="stats_tab_weekdays">Дни недели</string>
@@ -2554,6 +2572,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Период</string>
     <string name="stats_arrange_width">Половина или вся ширина</string>
+    <string name="stats_arrange_ring">Показывать кольцом</string>
     <string name="stats_window_3d">3Д</string>
     <string name="stats_window_today">Сегодня</string>
     <string name="stats_window_24h">24Ч</string>
@@ -3301,6 +3320,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_upload_sensor_start">Отправлять запуск сенсора</string>
     <string name="nightscout_upload_sensor_start_desc">Отправлять событие Sensor Start для каждого сенсора (возраст, тип и серийный номер)</string>
     <string name="ican_calibration_marker">Калибровка (F6)</string>
+    <string name="ican_calibration_status">Калибровка</string>
+    <string name="ican_calibration_installed">Установлена</string>
+    <string name="ican_calibration_not_installed">Не установлена</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">стабильно</string>
@@ -3514,4 +3536,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_down">Переместить ниже</string>
     <string name="scan_sensor_qr">Отсканируйте QR-код датчика</string>
     <string name="spanish">Испанский</string>
+    <string name="portuguese_portugal">Португальский (Португалия)</string>
+    <string name="portuguese_brazil">Португальский (Бразилия)</string>
+    <string name="floating_layout_reading">Показание</string>
+    <string name="floating_layout_secondary">Дополнительное значение</string>
+    <string name="floating_layout_delta">Дельта</string>
+    <string name="floating_layout_arrow">Стрелка тренда</string>
+    <string name="floating_layout_camera">Вырез камеры</string>
+    <string name="floating_layout_camera_desc">Элементы выше стоят перед камерой, остальные — после</string>
+    <string name="floating_layout_hidden">Скрыто</string>
+    <string name="floating_layout_order_desc">Перетащите маркер, чтобы переместить элемент</string>
 </resources>

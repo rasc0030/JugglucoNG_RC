@@ -517,6 +517,7 @@
     <string name="dexcom_sensor_desc">G7, ONE+, Flex</string>
     <string name="dexcom_15_day_models">%1$s (G7 / Flex)</string>
     <string name="scan_dexcom">Scanner Dexcom</string>
+    <string name="photomessage">Scannez le code Data Matrix d’un capteur Dexcom G7/ONE+/Flex ou Sibionics GS1, ou le code QR du miroir.</string>
     <string name="dexcom_scan_instruction">Scannez le code datamatrix sur votre capteur Dexcom</string>
     <string name="dexcom_bluetooth_slot">Emplacement Bluetooth</string>
     <string name="dexcom_slot_receiver_short">Pompe</string>
@@ -553,6 +554,7 @@
     <string name="status_connected">Connecté</string>
     <string name="sensor_error">Erreur du capteur</string>
     <string name="sensor_replace">Remplacer le capteur</string>
+    <string name="sensor_scan_needed">Scanner le capteur</string>
     <string name="sensor_ended">Capteur terminé</string>
     <string name="sensor_warming_up">Préchauffage</string>
     <string name="sensor_error_code">Code d\'erreur du capteur</string>
@@ -1558,7 +1560,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mq_api_url_label">URL de l’API</string>
     <string name="mq_api_url_desc">Utilise par défaut l’API HTTPS de Glutec. Ne changez ceci que pour un serveur personnalisé ou du HTTP simple.</string>
     <string name="mq_account_title">Compte MQ / Glutec</string>
-    <string name="mq_account_desc">Partagé entre les capteurs MQ. Utilisé pour la restauration de session fournisseur, la synchronisation Glutec facultative et les actions SMS du compte.</string>
+    <string name="mq_account_desc">Partagé entre les capteurs MQ. Utilisé pour la restauration de session fournisseur et la synchronisation Glutec facultative.</string>
     <string name="mq_account_linked_desc">Gérez le compte MQ / Glutec partagé, l’URL d’API et la synchronisation facultative utilisée par les capteurs MQ.</string>
     <string name="mq_account_sign_in_action">Se connecter</string>
     <string name="mq_account_clear_action">Effacer le compte</string>
@@ -2131,6 +2133,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="api_source_telegram_chat_ids">ID de chat autorisés</string>
     <string name="api_source_telegram_note">Telegram conserve les mises à jour du bot jusqu’à 24 heures. Saisissez un ou plusieurs ID de chat ou noms d’utilisateur dont les messages au bot peuvent être importés.</string>
     <string name="status_waiting_for_data">Connecté, en attente de données…</string>
+    <string name="status_sensor_not_found">Capteur introuvable à proximité</string>
+    <string name="status_auth_failed">Échec de l\'authentification</string>
+    <string name="status_sensor_not_responding">Le capteur ne répond pas</string>
+    <string name="sensor_out_of_reach_title">Aucun signal du capteur</string>
+    <string name="sensor_out_of_reach_title_short">Aucun signal</string>
+    <string name="sensor_out_of_reach_body">Nouvelles tentatives de connexion</string>
+    <string name="sensor_out_of_reach_battery">Batterie du capteur faible (%1$d %%)</string>
+    <string name="sensor_waiting_for_reading">En attente d’une mesure</string>
     <string name="status_raw_values_received">Connecté, valeurs brutes reçues</string>
     <string name="status_invalid_glucose_from_sensor">Glycémie non valide du capteur</string>
     <string name="sensor_display_select">Sélectionner le capteur à afficher</string>
@@ -2363,6 +2373,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_duration_minutes">%1$d min</string>
     <string name="stats_duration_hours">%1$d h</string>
     <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_days">%1$d j</string>
+    <string name="stats_duration_days_hours">%1$d j %2$d h</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d semaine</item>
+        <item quantity="other">%1$d semaines</item>
+    </plurals>
     <string name="stats_tab_days">Jours</string>
     <string name="stats_tab_hours">Heures</string>
     <string name="stats_tab_weekdays">Jours de semaine</string>
@@ -2431,6 +2447,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Période</string>
     <string name="stats_arrange_width">Demi ou pleine largeur</string>
+    <string name="stats_arrange_ring">Afficher en anneau</string>
     <string name="stats_window_3d">3J</string>
     <string name="stats_window_today">Auj.</string>
     <string name="stats_window_24h">24H</string>
@@ -3245,6 +3262,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_upload_sensor_start">Envoyer le démarrage du capteur</string>
     <string name="nightscout_upload_sensor_start_desc">Envoyer un événement Sensor Start par capteur (âge, type et numéro de série)</string>
     <string name="ican_calibration_marker">Étalonnage (F6)</string>
+    <string name="ican_calibration_status">Étalonnage</string>
+    <string name="ican_calibration_installed">Installée</string>
+    <string name="ican_calibration_not_installed">Non installée</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">stable</string>
@@ -3394,4 +3414,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_down">Descendre</string>
     <string name="scan_sensor_qr">Scanner le code QR du capteur</string>
     <string name="spanish">Espagnol</string>
+    <string name="portuguese_portugal">Portugais (Portugal)</string>
+    <string name="portuguese_brazil">Portugais (Brésil)</string>
+    <string name="floating_layout_reading">Mesure</string>
+    <string name="floating_layout_secondary">Valeur secondaire</string>
+    <string name="floating_layout_delta">Delta</string>
+    <string name="floating_layout_arrow">Flèche de tendance</string>
+    <string name="floating_layout_camera">Encoche de la caméra</string>
+    <string name="floating_layout_camera_desc">Les éléments au-dessus se placent avant la caméra, les autres après</string>
+    <string name="floating_layout_hidden">Masqué</string>
+    <string name="floating_layout_order_desc">Faites glisser une poignée pour déplacer un élément</string>
 </resources>

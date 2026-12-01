@@ -356,7 +356,7 @@
     <string name="notalldata">FIGYELMEZTETÉS: a “Fogadás innen” nincs beállítva, de egyes adattípusok nem kerülnek elküldésre.</string>
     <string name="libresetalllabels">Először minden címkéhez meg kell adni a kívánt műveletet.</string>
     <string name="photo">Fotó</string>
-    <string name="photomessage">Dexcom G7/ONE+ vagy Sibionics GS1 szenzor DataMatrix-kódjának, vagy a tükör QR-kódjának szkennelése.</string>
+    <string name="photomessage">Dexcom G7/ONE+/Flex vagy Sibionics GS1 szenzor DataMatrix-kódjának, vagy a tükör QR-kódjának szkennelése.</string>
     <string name="dexfuture">Előrejelzés (Dexcom)</string>
     <string name="initializing">Inicializálás</string>
     <string name="startjuggluco">Fut a Juggluco a telefonon?\n\nA WIFI és a Bluetooth be van kapcsolva?</string>
@@ -954,11 +954,20 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="status_connected">Csatlakoztatva</string>
     <string name="sensor_error">Szenzorhiba</string>
     <string name="sensor_replace">Cserélje a szenzort</string>
+    <string name="sensor_scan_needed">Olvassa be a szenzort</string>
     <string name="sensor_ended">A szenzor lejárt</string>
     <string name="sensor_warming_up">Bemelegedés</string>
     <string name="sensor_error_code">Szenzor hibakód</string>
     <string name="status_disconnected">Leválasztva</string>
     <string name="status_waiting_for_data">Csatlakoztatva, várakozás az adatokra...</string>
+    <string name="status_sensor_not_found">A szenzor nem található a közelben</string>
+    <string name="status_auth_failed">Sikertelen hitelesítés</string>
+    <string name="status_sensor_not_responding">A szenzor nem válaszol</string>
+    <string name="sensor_out_of_reach_title">Nincs jel az érzékelőtől</string>
+    <string name="sensor_out_of_reach_title_short">Nincs jel</string>
+    <string name="sensor_out_of_reach_body">Továbbra is próbál csatlakozni</string>
+    <string name="sensor_out_of_reach_battery">Az érzékelő akkumulátora gyenge (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Várakozás mérésre</string>
     <string name="status_raw_values_received">Csatlakoztatva, nyers értékek fogadva</string>
     <string name="status_invalid_glucose_from_sensor">Érvénytelen glükózérték a szenzortól</string>
     <string name="select_sensor_type">Szenzortípus kiválasztása</string>
@@ -1819,6 +1828,12 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="stats_duration_minutes">%1$d min</string>
     <string name="stats_duration_hours">%1$d h</string>
     <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_days">%1$d n</string>
+    <string name="stats_duration_days_hours">%1$d n %2$d h</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d hét</item>
+        <item quantity="other">%1$d hét</item>
+    </plurals>
     <string name="stats_tab_days">Napok</string>
     <string name="stats_tab_hours">Órák</string>
     <string name="stats_tab_weekdays">A hét napjai</string>
@@ -1866,6 +1881,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="stats_arrange_drag">Átrendezés</string>
     <string name="stats_arrange_pin">Rögzítés az áttekintőn</string>
     <string name="stats_arrange_width">Fél vagy teljes szélesség</string>
+    <string name="stats_arrange_ring">Megjelenítés gyűrűként</string>
     <string name="stats_arrange_visibility">Megjelenítés vagy elrejtés</string>
     <string name="stats_custom_range_title">Egyéni időszak</string>
     <string name="stats_custom_range_hint">Egy nap kijelöléséhez koppintás, időszakhoz egy második nap kijelölése szükséges.</string>
@@ -1910,7 +1926,7 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="mq_api_url_label">API URL</string>
     <string name="mq_api_url_desc">Alapértelmezés szerint a HTTPS-alapú Glutec API-t használja. Csak egyéni szerver vagy sima HTTP használatához módosítandó.</string>
     <string name="mq_account_title">MQ / Glutec-fiók</string>
-    <string name="mq_account_desc">Az MQ-szenzorok közös fiókja. A gyártói visszaállításhoz, az opcionális Glutec-szinkronizáláshoz és az SMS-es fiókműveletekhez használatos.</string>
+    <string name="mq_account_desc">Az MQ-szenzorok közös fiókja. A gyártói visszaállításhoz és az opcionális Glutec-szinkronizáláshoz használatos.</string>
     <string name="mq_account_linked_desc">Az MQ-szenzorok által használt közös MQ / Glutec-fiók, API URL és opcionális szinkronizálás kezelése.</string>
     <string name="mq_account_sign_in_action">Bejelentkezés</string>
     <string name="mq_account_clear_action">Fiókadatok törlése</string>
@@ -3307,6 +3323,9 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="nightscout_upload_sensor_start">Szenzorindítás küldése</string>
     <string name="nightscout_upload_sensor_start_desc">Sensor Start esemény küldése szenzoronként (életkor, típus és sorozatszám)</string>
     <string name="ican_calibration_marker">Kalibráció (F6)</string>
+    <string name="ican_calibration_status">Kalibráció</string>
+    <string name="ican_calibration_installed">Telepítve</string>
+    <string name="ican_calibration_not_installed">Nincs telepítve</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">stabil</string>
@@ -3455,4 +3474,14 @@ Az OK megnyomása létrehoz egy kapcsolatot ezen a telefonon, és megjelenít eg
     <string name="food_move_up">Mozgatás fel</string>
     <string name="food_move_down">Mozgatás le</string>
     <string name="spanish">Spanyol</string>
+    <string name="portuguese_portugal">Portugál (Portugália)</string>
+    <string name="portuguese_brazil">Portugál (Brazília)</string>
+    <string name="floating_layout_reading">Mérés</string>
+    <string name="floating_layout_secondary">Másodlagos érték</string>
+    <string name="floating_layout_delta">Változás</string>
+    <string name="floating_layout_arrow">Trendnyíl</string>
+    <string name="floating_layout_camera">Kamerakivágás</string>
+    <string name="floating_layout_camera_desc">A fölötte lévő elemek a kamera elé, a többi mögé kerül</string>
+    <string name="floating_layout_hidden">Rejtett</string>
+    <string name="floating_layout_order_desc">Húzzon egy fogantyút az elem áthelyezéséhez</string>
 </resources>

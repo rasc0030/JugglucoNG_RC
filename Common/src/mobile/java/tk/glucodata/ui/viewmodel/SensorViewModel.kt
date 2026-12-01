@@ -85,6 +85,7 @@ data class SensorInfo(
     val supportsHardwareReset: Boolean = false,
     val supportsClearCalibration: Boolean = false,
     val sensorDetailTelemetry: String = "",
+    val factoryCalibrationInstalled: Boolean? = null,  // iCan: F6 marker (null = not yet reported)
     val detailedStatus: String = "",
     val isActive: Boolean = false,  // True if this is the primary data source
     val isVendorPaired: Boolean = false,  // AiDex: has saved vendor pairing keys
@@ -445,10 +446,7 @@ class SensorViewModel : ViewModel() {
         }.getOrDefault(-1)
         return SensorInfo(
             serial = snapshot.serial,
-            displayName = snapshot.displayName
-                .trim()
-                .takeIf { SensorIdentity.isUsableSensorId(it) }
-                ?: snapshot.serial,
+            displayName = tk.glucodata.SensorDisplayName.fromManagedSnapshot(snapshot),
             deviceAddress = snapshot.deviceAddress,
             connectionStatus = if (handoffUiState == SensorHandoffUiState.NONE) detailsConnectionStatus else "",
             starttime = if (snapshot.startTimeMs > 0) bluediag.datestr(snapshot.startTimeMs) else "",
@@ -482,6 +480,7 @@ class SensorViewModel : ViewModel() {
             supportsHardwareReset = snapshot.supportsHardwareReset,
             supportsClearCalibration = snapshot.supportsClearCalibration,
             sensorDetailTelemetry = snapshot.sensorDetailTelemetry,
+            factoryCalibrationInstalled = snapshot.factoryCalibrationInstalled,
             detailedStatus = handoffStatus ?: snapshot.subtitleStatus.ifBlank {
                 snapshot.detailedStatus.ifBlank { snapshot.connectionStatus }
             },
@@ -666,6 +665,8 @@ class SensorViewModel : ViewModel() {
                                     tk.glucodata.Applic.app.getString(tk.glucodata.R.string.sensor_error)
                                 LegacySensorStatusText.ReplaceSensor ->
                                     tk.glucodata.Applic.app.getString(tk.glucodata.R.string.sensor_replace)
+                                LegacySensorStatusText.ScanSensor ->
+                                    tk.glucodata.Applic.app.getString(tk.glucodata.R.string.sensor_scan_needed)
                                 LegacySensorStatusText.SensorEnded ->
                                     tk.glucodata.Applic.app.getString(tk.glucodata.R.string.sensor_ended)
                                 LegacySensorStatusText.WarmingUp ->
@@ -733,8 +734,7 @@ class SensorViewModel : ViewModel() {
                             // device behind the callback, which is every Clone record. That
                             // sentinel is not a name, so the serial stands in for it here the
                             // same way it does for a managed snapshot.
-                            displayName = (try { gatt.mygetDeviceName() } catch (_: Throwable) { null })
-                                ?.takeIf { SensorIdentity.isUsableSensorId(it) } ?: sensorSerial,
+                            displayName = tk.glucodata.SensorDisplayName.fromCallback(gatt, sensorSerial),
                             deviceAddress = gatt.mActiveDeviceAddress ?: "Unknown",
                             connectionStatus = displayedError?.status?.let(::mapBleStatus).orEmpty(),
                             connectionStatusAtMs = displayedError?.atMs ?: 0L,
@@ -778,9 +778,7 @@ class SensorViewModel : ViewModel() {
                     android.util.Log.e("SensorViewModel", "Error loading sensor ${gatt.SerialNumber}", e)
                     SensorInfo(
                         serial = gatt.SerialNumber ?: "Error",
-                        displayName = (try { gatt.mygetDeviceName() } catch (_: Throwable) { null })
-                            ?.takeIf { SensorIdentity.isUsableSensorId(it) }
-                            ?: (gatt.SerialNumber ?: "Error"),
+                        displayName = tk.glucodata.SensorDisplayName.fromCallback(gatt, gatt.SerialNumber ?: "Error"),
                         deviceAddress = gatt.mActiveDeviceAddress ?: "Unknown",
                         connectionStatus = "Load Error",
                         starttime = "",

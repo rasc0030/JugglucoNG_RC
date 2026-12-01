@@ -364,7 +364,7 @@
     <string name="notalldata">АНХААРУУЛГА: “Хүлээн авах эх үүсвэр” тохируулаагүй байна, гэхдээ зарим өгөгдлийн төрлүүд илгээгдээгүй байна.</string>
     <string name="libresetalllabels">Эхлээд шошго бүрээр юу хийхийг зааж өгнө үү.</string>
     <string name="photo">Зураг</string>
-    <string name="photomessage">Dexcom G7/ONE+ эсвэл Sibionics GS1 мэдрэгчийн дата матрицыг эсвэл mirror QR кодыг уншуулна уу.</string>
+    <string name="photomessage">Dexcom G7/ONE+/Flex эсвэл Sibionics GS1 мэдрэгчийн дата матрицыг эсвэл mirror QR кодыг уншуулна уу.</string>
     <string name="dexfuture">Таамаглах (Dexcom)</string>
     <string name="initializing">Эхлүүлж байна</string>
     <string name="startjuggluco">Juggluco утсан дээр ажиллаж байна уу?\n\nWIFI болон Bluetooth идэвхжсэн үү?</string>
@@ -933,11 +933,20 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="status_connected">Холбогдсон</string>
     <string name="sensor_error">Мэдрэгчийн алдаа</string>
     <string name="sensor_replace">Мэдрэгчийг солих</string>
+    <string name="sensor_scan_needed">Мэдрэгчийг уншуулах</string>
     <string name="sensor_ended">Мэдрэгч дууссан</string>
     <string name="sensor_warming_up">Халааж байна</string>
     <string name="sensor_error_code">Мэдрэгчийн алдааны код</string>
     <string name="status_disconnected">Салсан</string>
     <string name="status_waiting_for_data">Холбогдсон, өгөгдөл хүлээж байна…</string>
+    <string name="status_sensor_not_found">Ойролцоо мэдрэгч олдсонгүй</string>
+    <string name="status_auth_failed">Баталгаажуулалт амжилтгүй</string>
+    <string name="status_sensor_not_responding">Мэдрэгч хариу өгөхгүй байна</string>
+    <string name="sensor_out_of_reach_title">Мэдрэгчээс дохио алга</string>
+    <string name="sensor_out_of_reach_title_short">Дохио алга</string>
+    <string name="sensor_out_of_reach_body">Холбогдохыг оролдсоор байна</string>
+    <string name="sensor_out_of_reach_battery">Мэдрэгчийн батарей сул (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Уншилт хүлээж байна</string>
     <string name="status_raw_values_received">Холбогдсон, түүхий утгууд хүлээн авлаа</string>
     <string name="select_sensor_type">Мэдрэгчийн төрлийг сонгох</string>
     <string name="choose_theme">Загвар сонгох</string>
@@ -1548,7 +1557,7 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="mq_api_url_label">API URL</string>
     <string name="mq_api_url_desc">Defaults to the HTTPS Glutec API. Change this only for a custom server or plain HTTP.</string>
     <string name="mq_account_title">MQ / Glutec бүртгэл</string>
-    <string name="mq_account_desc">Shared across MQ sensors. Used for vendor restore, optional Glutec sync, and SMS account actions.</string>
+    <string name="mq_account_desc">Shared across MQ sensors. Used for vendor restore and optional Glutec sync.</string>
     <string name="mq_account_linked_desc">Manage the shared MQ / Glutec account, API URL, and optional sync used by MQ sensors.</string>
     <string name="mq_account_sign_in_action">Sign in</string>
     <string name="mq_account_clear_action">Clear account</string>
@@ -2464,6 +2473,12 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="stats_duration_minutes">%1$d мин</string>
     <string name="stats_duration_hours">%1$d ц</string>
     <string name="stats_duration_hours_minutes">%1$d ц %2$d мин</string>
+    <string name="stats_duration_days">%1$d ө</string>
+    <string name="stats_duration_days_hours">%1$d ө %2$d ц</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d долоо хоног</item>
+        <item quantity="other">%1$d долоо хоног</item>
+    </plurals>
     <string name="stats_tab_days">Өдөр</string>
     <string name="stats_tab_hours">Цаг</string>
     <string name="stats_tab_weekdays">Гараг</string>
@@ -2532,6 +2547,7 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Хугацаа</string>
     <string name="stats_arrange_width">Хагас эсвэл бүтэн өргөн</string>
+    <string name="stats_arrange_ring">Цагираг хэлбэрээр харуулах</string>
     <string name="stats_window_3d">3Ө</string>
     <string name="stats_window_today">Өнөөдөр</string>
     <string name="stats_window_24h">24Ц</string>
@@ -3339,6 +3355,9 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="nightscout_upload_sensor_start">Мэдрэгч эхэлснийг илгээх</string>
     <string name="nightscout_upload_sensor_start_desc">Мэдрэгч бүрийн Sensor Start үйл явдлыг илгээх (нас, төрөл, серийн дугаар)</string>
     <string name="ican_calibration_marker">Каллибраци (F6)</string>
+    <string name="ican_calibration_status">Каллибраци</string>
+    <string name="ican_calibration_installed">Суулгасан</string>
+    <string name="ican_calibration_not_installed">Суулгаагүй</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">тогтвортой</string>
@@ -3487,4 +3506,14 @@ OK дарснаар энэ утсан дээр холболт үүсч, өөр A
     <string name="food_move_up">Дээш зөөх</string>
     <string name="food_move_down">Доош зөөх</string>
     <string name="spanish">Испани</string>
+    <string name="portuguese_portugal">Португал (Португал)</string>
+    <string name="portuguese_brazil">Португал (Бразил)</string>
+    <string name="floating_layout_reading">Үзүүлэлт</string>
+    <string name="floating_layout_secondary">Хоёрдогч утга</string>
+    <string name="floating_layout_delta">Дельта</string>
+    <string name="floating_layout_arrow">Чиг хандлагын сум</string>
+    <string name="floating_layout_camera">Камерын нүх</string>
+    <string name="floating_layout_camera_desc">Дээрх зүйлс камерын өмнө, бусад нь ард байрлана</string>
+    <string name="floating_layout_hidden">Нуугдсан</string>
+    <string name="floating_layout_order_desc">Зүйлийг зөөхийн тулд бариулаас чирнэ үү</string>
 </resources>

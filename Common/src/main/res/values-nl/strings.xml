@@ -342,7 +342,7 @@
    <string name="notalldata">LETOP: “Ontvang van” niet aangevinkt, zonder alle data te zenden.</string>
 <string name="libresetalllabels">Je kunt ‘Zend hoeveelheden’ pas aanvinken nadat je voor elk label hebt aangegeven wat ermee moet gebeuren.</string>
    <string name="photo">Foto</string>
-<string name="photomessage">Scan data matrix van een Dexcom G7/ONE+ of Sibionics GS1 sensor of de kloon QR code</string>
+<string name="photomessage">Scan data matrix van een Dexcom G7/ONE+/Flex of Sibionics GS1 sensor of de kloon QR code</string>
    <string name="dexfuture">Voorspel (Dexcom)</string>
    <string name="initializing">Initialiseren</string>
 <string name="startjuggluco">Juggluco draait op telefoon?\n\nWIFI en Bluetooth ingeschakeld?</string>
@@ -703,6 +703,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="status_connected">Verbonden</string>
     <string name="sensor_error">Sensorfout</string>
     <string name="sensor_replace">Sensor vervangen</string>
+    <string name="sensor_scan_needed">Sensor scannen</string>
     <string name="sensor_ended">Sensor beëindigd</string>
     <string name="sensor_warming_up">Opwarmen</string>
     <string name="sensor_error_code">Sensorfoutcode</string>
@@ -1595,7 +1596,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="mq_api_url_label">API-URL</string>
     <string name="mq_api_url_desc">Gebruikt standaard de HTTPS-API van Glutec. Pas dit alleen aan voor een eigen server of gewone HTTP.</string>
     <string name="mq_account_title">MQ / Glutec-account</string>
-    <string name="mq_account_desc">Gedeeld voor MQ-sensoren. Gebruikt voor leverancierssessieherstel, optionele Glutec-sync en sms-accountacties.</string>
+    <string name="mq_account_desc">Gedeeld voor MQ-sensoren. Gebruikt voor leverancierssessieherstel en optionele Glutec-sync.</string>
     <string name="mq_account_linked_desc">Beheer het gedeelde MQ / Glutec-account, de API-URL en optionele synchronisatie die door MQ-sensoren worden gebruikt.</string>
     <string name="mq_account_sign_in_action">Aanmelden</string>
     <string name="mq_account_clear_action">Account wissen</string>
@@ -2168,6 +2169,14 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="api_source_telegram_chat_ids">Toegestane chat-ID’s</string>
     <string name="api_source_telegram_note">Telegram bewaart botupdates tot 24 uur. Voer een of meer chat-ID’s of gebruikersnamen in waarvan botberichten mogen worden geïmporteerd.</string>
     <string name="status_waiting_for_data">Verbonden, wachten op gegevens…</string>
+    <string name="status_sensor_not_found">Sensor niet in de buurt gevonden</string>
+    <string name="status_auth_failed">Authenticatie mislukt</string>
+    <string name="status_sensor_not_responding">Sensor reageert niet</string>
+    <string name="sensor_out_of_reach_title">Geen signaal van sensor</string>
+    <string name="sensor_out_of_reach_title_short">Geen signaal</string>
+    <string name="sensor_out_of_reach_body">Probeert nog steeds te verbinden</string>
+    <string name="sensor_out_of_reach_battery">Sensorbatterij bijna leeg (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Wachten op meting</string>
     <string name="status_raw_values_received">Verbonden, ruwe waarden ontvangen</string>
     <string name="status_invalid_glucose_from_sensor">Ongeldige glucosewaarde van sensor</string>
     <string name="sensor_display_select">Sensor voor weergave selecteren</string>
@@ -2400,6 +2409,12 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="stats_duration_minutes">%1$d min</string>
     <string name="stats_duration_hours">%1$d u</string>
     <string name="stats_duration_hours_minutes">%1$d u %2$d min</string>
+    <string name="stats_duration_days">%1$d d</string>
+    <string name="stats_duration_days_hours">%1$d d %2$d u</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weken</item>
+    </plurals>
     <string name="stats_tab_days">Dagen</string>
     <string name="stats_tab_hours">Uren</string>
     <string name="stats_tab_weekdays">Weekdagen</string>
@@ -2468,6 +2483,7 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Periode</string>
     <string name="stats_arrange_width">Halve of volle breedte</string>
+    <string name="stats_arrange_ring">Als ring tonen</string>
     <string name="stats_window_3d">3D</string>
     <string name="stats_window_today">Vandaag</string>
     <string name="stats_window_24h">24U</string>
@@ -3281,6 +3297,9 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="nightscout_upload_sensor_start">Sensorstart verzenden</string>
     <string name="nightscout_upload_sensor_start_desc">Verzend per sensor een Sensor Start-gebeurtenis (leeftijd, type en serienummer)</string>
     <string name="ican_calibration_marker">Kalibratie (F6)</string>
+    <string name="ican_calibration_status">Kalibratie</string>
+    <string name="ican_calibration_installed">Geïnstalleerd</string>
+    <string name="ican_calibration_not_installed">Niet geïnstalleerd</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">stabiel</string>
@@ -3430,4 +3449,14 @@ Als je op OK drukt, wordt er een verbinding gemaakt op deze telefoon en wordt er
     <string name="food_move_down">Omlaag verplaatsen</string>
     <string name="scan_sensor_qr">QR-code van de sensor scannen</string>
     <string name="spanish">Spaans</string>
+    <string name="portuguese_portugal">Portugees (Portugal)</string>
+    <string name="portuguese_brazil">Portugees (Brazilië)</string>
+    <string name="floating_layout_reading">Meting</string>
+    <string name="floating_layout_secondary">Tweede waarde</string>
+    <string name="floating_layout_delta">Delta</string>
+    <string name="floating_layout_arrow">Trendpijl</string>
+    <string name="floating_layout_camera">Camera-uitsparing</string>
+    <string name="floating_layout_camera_desc">Items erboven staan vóór de camera, de rest erna</string>
+    <string name="floating_layout_hidden">Verborgen</string>
+    <string name="floating_layout_order_desc">Sleep een greep om een item te verplaatsen</string>
 </resources>

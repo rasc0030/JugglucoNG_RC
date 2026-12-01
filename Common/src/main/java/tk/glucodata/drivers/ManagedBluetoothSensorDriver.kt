@@ -88,6 +88,8 @@ data class ManagedSensorUiSnapshot(
     /** Vendor has an on-demand self-test that measures the raw electrode current. */
     val supportsSelfTest: Boolean = false,
     val sensorDetailTelemetry: String = "",
+    /** Factory calibration installed on the sensor; null when not yet reported. */
+    val factoryCalibrationInstalled: Boolean? = null,
     val isVendorPaired: Boolean = false,
     val vendorCalibrations: List<ManagedSensorCalibrationRecord> = emptyList(),
     val isVendorConnected: Boolean = false,
@@ -103,6 +105,10 @@ data class ManagedSensorUiSnapshot(
     val vendorBrand: String = "",
     val resetCompensationActive: Boolean = false,
     val resetCompensationStatus: String = "",
+    /** A backlog is being fetched: readings are arriving, only older than "now". */
+    val catchingUp: Boolean = false,
+    /** False for a cloud follower sharing a Bluetooth family (MQ via Glutec Cloud). */
+    val readsOverBluetooth: Boolean = true,
 )
 
 /**

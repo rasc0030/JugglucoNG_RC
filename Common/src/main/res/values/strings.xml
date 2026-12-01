@@ -382,7 +382,7 @@
    <string name="notalldata">WARNING: “Receive from” not set, but some data types are not sent.</string>
   <string name="libresetalllabels">First specify for each label what should be done with it.</string>
    <string name="photo">Photo</string>
-   <string name="photomessage">Scan the data matrix of a Dexcom G7/ONE+ or Sibionics GS1 sensor or the mirror QR code.</string>
+   <string name="photomessage">Scan the data matrix of a Dexcom G7/ONE+/Flex or Sibionics GS1 sensor or the mirror QR code.</string>
    <string name="dexfuture">Predict (Dexcom)</string>
    <string name="initializing">Initializing</string> 
    <string name="startjuggluco">Juggluco running on phone?\n\nWIFI and Bluetooth enabled?</string> 
@@ -1064,11 +1064,20 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="status_connected">Connected</string>
     <string name="sensor_error">Sensor error</string>
     <string name="sensor_replace">Replace sensor</string>
+    <string name="sensor_scan_needed">Scan the sensor</string>
     <string name="sensor_ended">Sensor ended</string>
     <string name="sensor_warming_up">Warming up</string>
     <string name="sensor_error_code">Sensor error code</string>
     <string name="status_disconnected">Disconnected</string>
     <string name="status_waiting_for_data">Connected, waiting for data…</string>
+    <string name="status_sensor_not_found">Sensor not found nearby</string>
+    <string name="status_auth_failed">Authentication failed</string>
+    <string name="status_sensor_not_responding">Sensor not responding</string>
+    <string name="sensor_out_of_reach_title">No signal from sensor</string>
+    <string name="sensor_out_of_reach_title_short">No signal</string>
+    <string name="sensor_out_of_reach_body">Still trying to connect</string>
+    <string name="sensor_out_of_reach_battery">Sensor battery low (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Waiting for a reading</string>
     <string name="status_raw_values_received">Connected, raw values received</string>
     <string name="status_invalid_glucose_from_sensor">Invalid glucose from sensor</string>
     
@@ -1986,6 +1995,12 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_duration_minutes">%1$d min</string>
     <string name="stats_duration_hours">%1$d h</string>
     <string name="stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="stats_duration_days">%1$d d</string>
+    <string name="stats_duration_days_hours">%1$d d %2$d h</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
     <!-- Statistics: patterns and day-by-day -->
     <string name="stats_tab_days">Days</string>
     <string name="stats_tab_hours">Hours</string>
@@ -2035,6 +2050,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_arrange_drag">Reorder</string>
     <string name="stats_arrange_pin">Pin to Dashboard</string>
     <string name="stats_arrange_width">Half or full width</string>
+    <string name="stats_arrange_ring">Show as ring</string>
     <string name="stats_arrange_visibility">Show or hide</string>
     <string name="stats_custom_range_title">Custom range</string>
     <string name="stats_custom_range_hint">Tap a day, or a second day for a span.</string>
@@ -2080,7 +2096,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mq_api_url_label">API URL</string>
     <string name="mq_api_url_desc">Defaults to the HTTPS Glutec API. Change this only for a custom server or plain HTTP.</string>
     <string name="mq_account_title">MQ / Glutec account</string>
-    <string name="mq_account_desc">Shared across MQ sensors. Used for vendor restore, optional Glutec sync, and SMS account actions.</string>
+    <string name="mq_account_desc">Shared across MQ sensors. Used for vendor restore and optional Glutec sync.</string>
     <string name="mq_account_linked_desc">Manage the shared MQ / Glutec account, API URL, and optional sync used by MQ sensors.</string>
     <string name="mq_account_sign_in_action">Sign in</string>
     <string name="mq_account_clear_action">Clear account</string>
@@ -3505,6 +3521,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
         <item quantity="other">Included %d planned journal entries</item>
     </plurals>
     <string name="ican_calibration_marker">Calibration (F6)</string>
+    <string name="ican_calibration_status">Calibration</string>
+    <string name="ican_calibration_installed">Installed</string>
+    <string name="ican_calibration_not_installed">Not installed</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">stable</string>
@@ -3711,4 +3730,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_up">Move up</string>
     <string name="food_move_down">Move down</string>
     <string name="spanish">Spanish</string>
+    <string name="portuguese_portugal">Portuguese (Portugal)</string>
+    <string name="portuguese_brazil">Portuguese (Brazil)</string>
+    <string name="floating_layout_reading">Reading</string>
+    <string name="floating_layout_secondary">Secondary value</string>
+    <string name="floating_layout_delta">Delta</string>
+    <string name="floating_layout_arrow">Trend arrow</string>
+    <string name="floating_layout_camera">Camera cutout</string>
+    <string name="floating_layout_camera_desc">Items above it sit before the camera, the rest after it</string>
+    <string name="floating_layout_hidden">Hidden</string>
+    <string name="floating_layout_order_desc">Drag a handle to move an item</string>
 </resources>

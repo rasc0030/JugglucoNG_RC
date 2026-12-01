@@ -615,6 +615,7 @@
     <string name="status_connected">Підключено</string>
     <string name="sensor_error">Помилка датчика</string>
     <string name="sensor_replace">Замініть датчик</string>
+    <string name="sensor_scan_needed">Відскануйте датчик</string>
     <string name="sensor_ended">Датчик завершив роботу</string>
     <string name="sensor_warming_up">Йде прогрів</string>
     <string name="sensor_error_code">Код помилки датчика</string>
@@ -1592,7 +1593,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="no_sensors_found">Сенсори не знайдено</string>
     <string name="wear_libre_nfc_caveat">Сенсори Libre спочатку активуються через NFC телефона. Після активації цей годинник може взяти роботу на себе.</string>
     <string name="overwrite">Перезаписати?</string>
-    <string name="photomessage">Відскануйте матрицю даних сенсора Dexcom G7/ONE+ або Sibionics GS1 чи QR-код дзеркала.</string>
+    <string name="photomessage">Відскануйте матрицю даних сенсора Dexcom G7/ONE+/Flex або Sibionics GS1 чи QR-код дзеркала.</string>
     <string name="refreshing">Оновлення…</string>
     <string name="remaining">%1$s залишилось</string>
     <string name="reset_all">Скинути все</string>
@@ -1612,6 +1613,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="startjuggluco">Juggluco запущено на телефоні?\n\nWIFI та Bluetooth увімкнено?</string>
     <string name="status_raw_values_received">Підключено, отримано необроблені значення</string>
     <string name="status_waiting_for_data">Підключено, очікування даних…</string>
+    <string name="status_sensor_not_found">Датчик не знайдено поблизу</string>
+    <string name="status_auth_failed">Помилка автентифікації</string>
+    <string name="status_sensor_not_responding">Датчик не відповідає</string>
+    <string name="sensor_out_of_reach_title">Немає сигналу від сенсора</string>
+    <string name="sensor_out_of_reach_title_short">Немає сигналу</string>
+    <string name="sensor_out_of_reach_body">Намагаємося підключитися</string>
+    <string name="sensor_out_of_reach_battery">Низький заряд сенсора (%1$d%%)</string>
+    <string name="sensor_waiting_for_reading">Очікування показань</string>
     <string name="status_invalid_glucose_from_sensor">Некоректна глюкоза від сенсора</string>
     <string name="switchtowatch">Перемкнути</string>
     <string name="text">Текст</string>
@@ -1626,7 +1635,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="mq_api_url_label">URL API</string>
     <string name="mq_api_url_desc">Типово використовується HTTPS API Glutec. Змінюйте це лише для власного сервера або звичайного HTTP.</string>
     <string name="mq_account_title">Акаунт MQ / Glutec</string>
-    <string name="mq_account_desc">Спільний для датчиків MQ. Використовується для відновлення сесії виробника, необов’язкової синхронізації з Glutec і SMS-дій з акаунтом.</string>
+    <string name="mq_account_desc">Спільний для датчиків MQ. Використовується для відновлення сесії виробника та необов’язкової синхронізації з Glutec.</string>
     <string name="mq_account_linked_desc">Керуйте спільним акаунтом MQ / Glutec, API URL і необов’язковою синхронізацією, що використовуються датчиками MQ.</string>
     <string name="mq_account_sign_in_action">Увійти</string>
     <string name="mq_account_clear_action">Очистити акаунт</string>
@@ -2426,6 +2435,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="stats_duration_minutes">%1$d хв</string>
     <string name="stats_duration_hours">%1$d год</string>
     <string name="stats_duration_hours_minutes">%1$d год %2$d хв</string>
+    <string name="stats_duration_days">%1$d д</string>
+    <string name="stats_duration_days_hours">%1$d д %2$d год</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d тиждень</item>
+        <item quantity="few">%1$d тижні</item>
+        <item quantity="many">%1$d тижнів</item>
+        <item quantity="other">%1$d тижні</item>
+    </plurals>
     <string name="stats_tab_days">Дні</string>
     <string name="stats_tab_hours">Години</string>
     <string name="stats_tab_weekdays">Дні тижня</string>
@@ -2494,6 +2511,7 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Період</string>
     <string name="stats_arrange_width">Половина або вся ширина</string>
+    <string name="stats_arrange_ring">Показувати кільцем</string>
     <string name="stats_window_3d">3Д</string>
     <string name="stats_window_today">Сьогодні</string>
     <string name="stats_window_24h">24Г</string>
@@ -3327,6 +3345,9 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="nightscout_upload_sensor_start">Надсилати запуск сенсора</string>
     <string name="nightscout_upload_sensor_start_desc">Надсилати подію Sensor Start для кожного сенсора (вік, тип і серійний номер)</string>
     <string name="ican_calibration_marker">Калібрування (F6)</string>
+    <string name="ican_calibration_status">Калібрування</string>
+    <string name="ican_calibration_installed">Встановлена</string>
+    <string name="ican_calibration_not_installed">Не встановлена</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">стабільно</string>
@@ -3481,4 +3502,14 @@ Pressing OK will generate a connection on this phone and display a QR code that 
     <string name="food_move_up">Перемістити вище</string>
     <string name="food_move_down">Перемістити нижче</string>
     <string name="spanish">Іспанська</string>
+    <string name="portuguese_portugal">Португальська (Португалія)</string>
+    <string name="portuguese_brazil">Португальська (Бразилія)</string>
+    <string name="floating_layout_reading">Показник</string>
+    <string name="floating_layout_secondary">Додаткове значення</string>
+    <string name="floating_layout_delta">Дельта</string>
+    <string name="floating_layout_arrow">Стрілка тренду</string>
+    <string name="floating_layout_camera">Виріз камери</string>
+    <string name="floating_layout_camera_desc">Елементи вище стоять перед камерою, решта — після</string>
+    <string name="floating_layout_hidden">Приховано</string>
+    <string name="floating_layout_order_desc">Перетягніть маркер, щоб перемістити елемент</string>
 </resources>

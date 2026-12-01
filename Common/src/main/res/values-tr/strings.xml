@@ -360,7 +360,7 @@
    <string name="notalldata">UYARI: “Alıcı” işaretlenmemiş, bazı veri türleri gönderilmiyor.</string>
   <string name="libresetalllabels">Öncelikle her etiket için ne yapılması gerektiğini belirtin.</string>
    <string name="photo">Fotoğraf</string>
-   <string name="photomessage">Dexcom G7 veya Sibionics (Çin) sensörünün veri matrisini (karekodunu) tarayın.</string>
+   <string name="photomessage">Dexcom G7/ONE+/Flex veya Sibionics (Çin) sensörünün veri matrisini (karekodunu) tarayın.</string>
    <string name="dexfuture">Tahmin (Dexcom)</string>
    <string name="initializing">Başlatılıyor</string> 
    <string name="startjuggluco">Juggluco telefonda çalışıyor mu?\n\nWIFI ve Bluetooth etkin mi?</string> 
@@ -655,6 +655,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="status_connected">Bağlı</string>
     <string name="sensor_error">Sensör hatası</string>
     <string name="sensor_replace">Sensörü değiştirin</string>
+    <string name="sensor_scan_needed">Sensörü tarayın</string>
     <string name="sensor_ended">Sensör sona erdi</string>
     <string name="sensor_warming_up">Isınıyor</string>
     <string name="sensor_error_code">Sensör hata kodu</string>
@@ -1580,7 +1581,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="mq_api_url_label">API URL</string>
     <string name="mq_api_url_desc">Varsayilan olarak Glutec HTTPS API kullanilir. Bunu yalnizca ozel bir sunucu veya duz HTTP icin degistirin.</string>
     <string name="mq_account_title">MQ / Glutec hesabı</string>
-    <string name="mq_account_desc">MQ sensorleri arasinda paylasilir. Uretici oturumunu geri yuklemek, istege bagli Glutec esitlemesi ve SMS hesap islemleri icin kullanilir.</string>
+    <string name="mq_account_desc">MQ sensörleri arasında paylaşılır. Üretici oturumunu geri yüklemek ve isteğe bağlı Glutec eşitlemesi için kullanılır.</string>
     <string name="mq_account_linked_desc">MQ sensorleri tarafindan kullanilan paylasilan MQ / Glutec hesabini, API URL\'sini ve istege bagli esitlemeyi yonetin.</string>
     <string name="mq_account_sign_in_action">Giris yap</string>
     <string name="mq_account_clear_action">Hesabi temizle</string>
@@ -2153,6 +2154,14 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="api_source_telegram_chat_ids">İzin verilen sohbet kimlikleri</string>
     <string name="api_source_telegram_note">Telegram bot güncellemelerini 24 saate kadar saklar. Bot mesajları içe aktarılabilecek bir veya daha fazla sohbet kimliği/kullanıcı adı girin.</string>
     <string name="status_waiting_for_data">Bağlandı, veri bekleniyor…</string>
+    <string name="status_sensor_not_found">Sensör yakında bulunamadı</string>
+    <string name="status_auth_failed">Kimlik doğrulama başarısız</string>
+    <string name="status_sensor_not_responding">Sensör yanıt vermiyor</string>
+    <string name="sensor_out_of_reach_title">Sensörden sinyal yok</string>
+    <string name="sensor_out_of_reach_title_short">Sinyal yok</string>
+    <string name="sensor_out_of_reach_body">Bağlanmaya çalışılıyor</string>
+    <string name="sensor_out_of_reach_battery">Sensör pili zayıf (%%%1$d)</string>
+    <string name="sensor_waiting_for_reading">Okuma bekleniyor</string>
     <string name="status_raw_values_received">Bağlandı, ham değerler alındı</string>
     <string name="status_invalid_glucose_from_sensor">Sensörden geçersiz glikoz değeri</string>
     <string name="sensor_display_select">Görüntülenecek sensörü seç</string>
@@ -2385,6 +2394,12 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="stats_duration_minutes">%1$d dk</string>
     <string name="stats_duration_hours">%1$d sa</string>
     <string name="stats_duration_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="stats_duration_days">%1$d g</string>
+    <string name="stats_duration_days_hours">%1$d g %2$d sa</string>
+    <plurals name="stats_duration_weeks">
+        <item quantity="one">%1$d hafta</item>
+        <item quantity="other">%1$d hafta</item>
+    </plurals>
     <string name="stats_tab_days">Günler</string>
     <string name="stats_tab_hours">Saatler</string>
     <string name="stats_tab_weekdays">Hafta günleri</string>
@@ -2453,6 +2468,7 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="gri_short">GRI</string>
     <string name="stats_window_label">Dönem</string>
     <string name="stats_arrange_width">Yarım veya tam genişlik</string>
+    <string name="stats_arrange_ring">Halka olarak göster</string>
     <string name="stats_window_3d">3D</string>
     <string name="stats_window_today">Bugün</string>
     <string name="stats_window_24h">24H</string>
@@ -3266,6 +3282,9 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="nightscout_upload_sensor_start">Sensör başlangıcını gönder</string>
     <string name="nightscout_upload_sensor_start_desc">Her sensör için Sensor Start olayı gönder (yaş, tür ve seri numarası)</string>
     <string name="ican_calibration_marker">Kalibrasyon (F6)</string>
+    <string name="ican_calibration_status">Kalibrasyon</string>
+    <string name="ican_calibration_installed">Yüklendi</string>
+    <string name="ican_calibration_not_installed">Yüklenmedi</string>
 
     <!-- Spoken glucose trend; no arrow symbols for the TTS engine. -->
     <string name="tts_trend_stable">sabit</string>
@@ -3415,4 +3434,14 @@ Tamam\'a basmak bağlantı için QR kod görüntüleyecektir. QR kodu diğer tel
     <string name="food_move_down">Aşağı taşı</string>
     <string name="scan_sensor_qr">Sensör QR kodunu tara</string>
     <string name="spanish">İspanyolca</string>
+    <string name="portuguese_portugal">Portekizce (Portekiz)</string>
+    <string name="portuguese_brazil">Portekizce (Brezilya)</string>
+    <string name="floating_layout_reading">Okuma</string>
+    <string name="floating_layout_secondary">İkincil değer</string>
+    <string name="floating_layout_delta">Delta</string>
+    <string name="floating_layout_arrow">Eğilim oku</string>
+    <string name="floating_layout_camera">Kamera kesiği</string>
+    <string name="floating_layout_camera_desc">Üstündeki öğeler kameradan önce, diğerleri sonra yer alır</string>
+    <string name="floating_layout_hidden">Gizli</string>
+    <string name="floating_layout_order_desc">Bir öğeyi taşımak için tutamacı sürükleyin</string>
 </resources>
